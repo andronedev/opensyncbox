@@ -9,6 +9,19 @@ Aim: the manufacturer receives nothing from the box.
 | Authentication chip | Unknown | No known radio |
 | GSV2002, MX9291 | Closed, the MX9291 has its own processor. No known radio | Network without Internet access |
 
+## Microphone
+
+The board carries what looks like a microphone: `6U2`, a metal can with a small hole, between the strip port and `HDMI OUT`.
+
+- The stock CBU firmware contains a `MIC_MAIN_TASK` and music mode messages.
+- Other projects report it on CBU pin P23, so it is wired to the chip that talks to the cloud.
+- The [official manual](https://docs.calex.eu/man/6204000100.pdf), which covers the 6204000102, does not mention it.
+- Nothing found so far shows that sound leaves the box. This was not measured.
+
+The normal firmware will contain no microphone code.
+
+## Network
+
 Put the box on a separate Wi-Fi network with no route to the Internet, and open only what Home Assistant needs. Sync itself needs no network.
 
 Before trusting it:

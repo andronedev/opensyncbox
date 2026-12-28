@@ -71,4 +71,6 @@ Button `6S2`, next to the CBU, resets the CBU (seen). `5S1` is GPIO0 of the ESP3
 
 WS2811, 12 V, 84 LEDs driven in groups of 3: 28 zones, 7 left, 14 top, 7 right. Colour order is reported as B R G by one project and G R B by another: measure it.
 
+The manual gives 2.6 m for a 65 inch TV. Seen from the back of the TV, the strip starts at the bottom left, goes up, across and down the right side.
+
 The strip connector looks like USB-A but carries **12 V**. Never plug a USB device into it.
