@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSyncBox simulator</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <section class="room">
+    <canvas id="wall" width="960" height="600" aria-label="TV with the strip behind it"></canvas>
+    <canvas id="strip" width="960" height="28" aria-label="Zones in wiring order"></canvas>
+    <p id="state" role="status"></p>
+  </section>
+  <form id="controls" autocomplete="off">
+    <fieldset>
+      <legend>Picture</legend>
+      <label>Source <select id="scene"></select></label>
+      <label>Video file <input type="file" id="video" accept="video/*"></label>
+      <label>Signal
+        <select id="signal"><option>SDR</option><option>HDR10</option><option value="none">Unplugged</option></select>
+      </label>
+      <label>Black bars
+        <select id="bars"><option value="1">None</option><option value="0.744">Wide film</option></select>
+      </label>
+      <label>Damaged frames <input type="range" id="damage" min="0" max="100" value="0"><output></output></label>
+    </fieldset>
+    <fieldset id="look"><legend>Look</legend></fieldset>
+    <fieldset id="layout"><legend>Strip</legend></fieldset>
+  </form>
+</main>
+<script type="module" src="main.js"></script>
+</html>
