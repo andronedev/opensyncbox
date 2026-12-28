@@ -3,7 +3,7 @@
 Local, cloud-free firmware for the Eurodomest / LSC "Smart HDMI Sync Box" sold by Action.
 
 > [!WARNING]
-> Early work. The original firmware of both programmable chips can be read and backed up, but nothing here has been written to a box yet. There is no firmware to install.
+> Early work. New firmware for both programmable chips builds and passes its tests, but it has not run on a box yet. Do not install it.
 
 The box reads the picture passing through its HDMI port and lights a strip behind the TV. As sold, it needs the Tuya app and cloud, and its zones only fit large TVs.
 
@@ -19,7 +19,7 @@ The box reads the picture passing through its HDMI port and lights a strip behin
 - Sync that works with no network at all, Home Assistant as an option
 - No soldering: the original Wi-Fi module stays and gets new firmware
 
-The base for the Wi-Fi module is still being chosen between OpenBeken and ESPHome: see [Decisions](docs/decisions.md).
+The picture is processed by Rust code that also runs in a [simulator](docs/firmware.md#simulator), with ESPHome around it on the Wi-Fi module.
 
 ## Compatible boxes
 
@@ -33,6 +33,7 @@ The model is printed under the case. All three share the board reference `A4E32M
 
 ## Documentation
 
+- [Firmware](docs/firmware.md): how it works, build, settings, simulator
 - [Hardware](docs/hardware.md): chips, pins and picture format
 - [Serial access](docs/serial-access.md): wiring without soldering, backup
 - [Privacy](docs/privacy.md): what could still reach the Internet
@@ -42,6 +43,6 @@ The model is printed under the case. All three share the board reference `A4E32M
 
 ## Licence
 
-Our own code and documentation are under the [MIT licence](LICENSE). OpenBeken and its SDK declare no licence, so no compiled firmware is distributed here.
+Our own code and documentation are under the [MIT licence](LICENSE). Compiled firmware also contains ESPHome (GPLv3) and Beken's closed radio libraries, so none is distributed here. See [Sources](docs/sources.md).
 
 This project is not affiliated with Eurodomest, Action, Electro Cirkel or Tuya. You modify your device at your own risk.

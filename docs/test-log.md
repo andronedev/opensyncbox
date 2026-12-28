@@ -16,4 +16,16 @@
 | ESP32 full read over `5J1` | Matches the MD5 computed by the chip |
 | ESP32 stock firmware | `syncbox`, 5 November 2022, ESP-IDF 4.4.1. No Wi-Fi, Bluetooth, IP or web address strings found |
 
+### New firmware, without a box
+
+| Test | Result |
+|---|---|
+| CBU firmware | Builds. 69 % of flash, 16 % of RAM |
+| ESP32 firmware | Builds. 382 KB |
+| Rust tests | 34 passed: frames, zones, corners, colours, HDR, black bars, fades, loss of signal |
+| CBU code from the final file, in an ARM emulator | 96 strip updates identical to the computer build, in SDR, HDR10 and HLG |
+| Cost of a frame in the emulator | 135,000 instructions at most, 468 bytes of stack |
+| Simulator | 3 tests passed. Same scene in SDR and HDR10: colours within 2 levels of 255 |
+| Not tested | SPI reception, strip signal, Wi-Fi, web page, timing, picture capture by the ESP32 on this board |
+
 The Raspberry Pi reported undervoltage during the reads. Use a solid supply before writing.

@@ -33,7 +33,11 @@ Nothing found suggests that the stock firmware records or sends sound. We read t
 
 ### Our choice
 
-The normal OpenSyncBox firmware contains no microphone code. Until it is installed, keep the box off the Internet.
+The normal OpenSyncBox firmware contains no microphone or audio code, and never sets up the microphone pin. The converter driver of the SDK is still there: radio calibration uses it. Until it is installed, keep the box off the Internet.
+
+## What the new firmware contains
+
+A search of both compiled files on 2026-12-28 found no web address, no host name and no IP address except `127.0.0.1`. The web page is served by the box itself, without loading anything from the Internet. This is a text search, not a traffic capture.
 
 ## Network
 
