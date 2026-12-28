@@ -19,7 +19,20 @@ HDMI in → GSV2002 → HDMI out, plus a copy → MX9291 (analog RGB) → ESP32 
 | Authentication circuit, header 5J2 | The stock ESP32 firmware refuses to start without it | reported. 5U4 is a candidate, unconfirmed |
 | 3U8 | Empty here. Holds an HK32 microcontroller on the BK7238 version, which reports the input format and HDR mode | seen empty, role reported |
 
-Other projects describe the 6204000100, which has a CS5210 instead of the MX9291. The frame format is unconfirmed on the 6204000102.
+The MX9291 also holds a small processor with its own firmware, reachable over I2C for updates (reported). No way to read it is known.
+
+## Board versions
+
+| | 6204000100 | 6204000102 (this project) | 3225765 / 6208000100 |
+|---|---|---|---|
+| Wi-Fi module | CBU, BK7231N | CBU, BK7231N | T1-U, BK7238 |
+| HDMI to analog | CS5210 | MX9291 | MX9291 |
+| 3U8 | Empty | Empty | HK32 |
+| Strip enable | P8 | P8 expected | P24 |
+
+Only the 6204000102 column was seen on a real board, except its strip enable pin. The frame format is also unconfirmed there.
+
+With 3U8 empty, the open ESP32 firmware may not detect HDR by itself. It has a manual setting (`hdr_mode`).
 
 ## CBU pins (reported)
 

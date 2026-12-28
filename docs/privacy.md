@@ -5,9 +5,9 @@ Aim: the manufacturer receives nothing from the box.
 | Part | Risk after the new firmware | Answer |
 |---|---|---|
 | CBU | Tuya application erased. Beken's closed radio libraries remain in the SDK | Network without Internet access |
-| ESP32 | Stock closed firmware, chip has a radio, no antenna seen on the board | Replace it with open firmware, see [sources](sources.md) |
+| ESP32 | Stock closed firmware, chip has a radio, no antenna seen on the board | Replace it with [open firmware](sources.md) whose source starts neither Wi-Fi nor Bluetooth |
 | Authentication chip | Unknown | No known radio |
-| GSV2002, MX9291 | No known radio | None needed |
+| GSV2002, MX9291 | Closed, the MX9291 has its own processor. No known radio | Network without Internet access |
 
 Put the box on a separate Wi-Fi network with no route to the Internet, and open only what Home Assistant needs. Sync itself needs no network.
 
