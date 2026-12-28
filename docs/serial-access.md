@@ -32,3 +32,12 @@ Then press `6S2` once. A full 2 MiB read takes 3 to 4 minutes. A second read str
 Read twice and compare. Restoring the backup has not been tested.
 
 **Keep the dump private.** It holds the Wi-Fi password and the Tuya keys of the box.
+
+## ESP32 (not tried yet)
+
+Header `5J1`, front side, left to right: GND (square), RX, TX. Same three wires and same power rule as above.
+
+1. Hold `5S1` while powering the box, then release it.
+2. `esptool --chip esp32 -p /dev/ttyAMA0 read-flash 0 0x400000 esp32.bin`
+
+The [action-hdmi-sync-box](https://github.com/matiserv/action-hdmi-sync-box) project reads and writes the ESP32 this way on the BK7238 version.

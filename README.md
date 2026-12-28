@@ -7,6 +7,8 @@ Local, cloud-free firmware for the Eurodomest / LSC "Smart HDMI Sync Box" sold b
 
 The box reads the picture passing through its HDMI port and lights a strip behind the TV. As sold, it needs the Tuya app and cloud, and its zones only fit large TVs.
 
+![Both sides of the board with the main parts marked](docs/images/board.png)
+
 ## Goals
 
 - No Tuya code, account or cloud
@@ -14,16 +16,17 @@ The box reads the picture passing through its HDMI port and lights a strip behin
 - Sync that works with no network at all, Home Assistant as an option
 - No soldering: the original Wi-Fi module stays and gets new firmware
 
-The base is [OpenBeken](https://github.com/openshwprojects/OpenBK7231T_App), pinned to one version, with our changes on top.
+The base for the Wi-Fi module is still being chosen between OpenBeken and ESPHome: see [Decisions](docs/decisions.md).
 
 ## Compatible boxes
 
-| Model | HDMI to analog chip | State |
-|---|---|---|
-| 6204000102 | MX9291 | Backed up, used for development |
-| 6204000100 | CS5210 | Same board reference according to other projects, untested here |
+| Model | HDMI to analog chip | Wi-Fi module | State |
+|---|---|---|---|
+| 6204000102 | MX9291 | BK7231N (CBU) | Wi-Fi module backed up, used for development |
+| 6204000100 | CS5210 | BK7231N (CBU) | Untested here |
+| 3225765 (article number) | MX9291 | BK7238 (T1-U) | Not a target: see [action-hdmi-sync-box](https://github.com/matiserv/action-hdmi-sync-box) |
 
-The model is printed under the case. The board reads `A4E32MGS02KR_V5`.
+The model is printed under the case. All three share the board reference `A4E32MGS02KR`, so check the Wi-Fi module too: firmware for one chip can brick the other.
 
 ## Documentation
 

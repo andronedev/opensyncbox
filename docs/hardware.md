@@ -4,6 +4,8 @@ Label of the unit used: 6204000102, RGBIC, 300 lm, 12 V DC, 1.5 A, 18 W maximum,
 
 "Seen" means read or measured on a 6204000102. "Reported" comes from the projects in [sources.md](sources.md).
 
+![Both sides of the board](images/board.png)
+
 ## Signal path
 
 HDMI in → GSV2002 → HDMI out, plus a copy → MX9291 (analog RGB) → ESP32 (16 x 16 picture) → SPI → CBU → LED strip
@@ -14,8 +16,8 @@ HDMI in → GSV2002 → HDMI out, plus a copy → MX9291 (analog RGB) → ESP32 
 | MX9291 (4U1, back) | HDMI to analog RGB | marking seen, role reported |
 | ESP32-D0WD-V3 (5U3), 4 MB flash (5U1) | Samples the picture, sends it over SPI | marking seen, role reported |
 | Tuya CBU, BK7231N (6U3) | Wi-Fi, cloud, strip driver | marking and boot log seen |
-| Authentication chip | The ESP32 firmware refuses to start without it | reported, not located on our board |
-| 3U8 | Empty microcontroller footprint | seen |
+| Authentication circuit, header 5J2 | The stock ESP32 firmware refuses to start without it | reported. 5U4 is a candidate, unconfirmed |
+| 3U8 | Empty here. Holds an HK32 microcontroller on the BK7238 version, which reports the input format and HDR mode | seen empty, role reported |
 
 Other projects describe the 6204000100, which has a CS5210 instead of the MX9291. The frame format is unconfirmed on the 6204000102.
 
@@ -32,9 +34,20 @@ Other projects describe the 6204000100, which has a CS5210 instead of the MX9291
 | P23 | 5 | Microphone (analog) |
 | P10 / P11 | 15 / 16 | UART1: log and flashing |
 
-Button `6S2`, next to the CBU, resets the CBU (seen). `5S1` probably resets the ESP32.
+Button `6S2`, next to the CBU, resets the CBU (seen). `5S1` is GPIO0 of the ESP32: held at power-up, it starts the flashing mode (reported).
 
-## Picture frames (reported)
+## ESP32 pins (reported)
+
+| GPIO | Use |
+|---|---|
+| 35, 32, 33 | Red, green, blue (ADC1) |
+| 39, 34 | HSync, VSync |
+| 4, 5, 27 | SPI clock, chip select, data to the Wi-Fi module |
+| 22 | Reset of the HDMI section, active low |
+| 23, 19 | Authentication circuit, stock firmware only |
+| 1, 3 | UART0 on header 5J1: log and flashing |
+
+## Picture frames from the stock ESP32 firmware (reported)
 
 - 768 bytes per chip-select burst: 16 x 16 cells, row by row from the top left, R G B.
 - SPI at 1 MHz, mode 1, the ESP32 is master. About 10 frames per second.

@@ -5,7 +5,7 @@ Aim: the manufacturer receives nothing from the box.
 | Part | Risk after the new firmware | Answer |
 |---|---|---|
 | CBU | Tuya application erased. Beken's closed radio libraries remain in the SDK | Network without Internet access |
-| ESP32 | Stock closed firmware, chip has a radio, no antenna seen on the board | No credentials, watch for radio activity |
+| ESP32 | Stock closed firmware, chip has a radio, no antenna seen on the board | Replace it with open firmware, see [sources](sources.md) |
 | Authentication chip | Unknown | No known radio |
 | GSV2002, MX9291 | No known radio | None needed |
 
