@@ -12,6 +12,7 @@ static uint32_t s_now;
 static bool s_answers = true;
 static int s_failures;
 static uint8_t s_scdc[256];
+static uint8_t s_hdcp2_version;
 
 #define CHECK(condition) do { if (!(condition)) { \
     printf("FAILED %s:%d: %s\n", __func__, __LINE__, #condition); s_failures++; } } while (0)
@@ -32,7 +33,8 @@ static void store(uint16_t reg, uint8_t value)
         if (value & 0x40) s_reg[reg] &= ~0x10;
         return;
     }
-    if (reg == 0x7022 && (value & 1)) {                     // write to the TV over the data channel
+    if (reg == 0x7022 && (value & 1)) {                     // transfer with the TV over the data channel
+        if (s_reg[0x701e] == 0x75 && s_reg[0x7020] == 0x50) s_reg[0x701d] = s_hdcp2_version;
         if (s_reg[0x701e] == 0xa8) s_scdc[s_reg[0x7020]] = s_reg[0x7021];
         s_reg[0x701c] |= 1;
     }
@@ -298,6 +300,32 @@ static void test_encryption(void)
     CHECK((s_reg[0x504e] & 8) == 0 && (s_reg[0x404e] & 8) == 0);
 }
 
+// The source may only use HDCP 2.2 when the TV knows it too. Checked again when the TV changes.
+static void test_hdcp_version(void)
+{
+    s_hdcp2_version = 0x04;
+    power_up();
+    plug_tv();
+    send_picture(&s_1080p60);
+    run(1500);
+    CHECK(gsv_status()->active && (s_reg[0x00bd] & 0x40) == 0);
+
+    s_reg[0x70f1] &= ~0x05;
+    run(200);
+    s_hdcp2_version = 0;
+    plug_tv();
+    run(2000);
+    CHECK(gsv_status()->active && (s_reg[0x00bd] & 0x40) != 0);
+
+    s_reg[0x70f1] &= ~0x05;
+    run(200);
+    s_hdcp2_version = 0xff;                                 // nothing answers
+    plug_tv();
+    run(2000);
+    CHECK(gsv_status()->active && (s_reg[0x00bd] & 0x40) != 0);
+    s_hdcp2_version = 0;
+}
+
 static void test_changes(void)
 {
     power_up();
@@ -352,6 +380,7 @@ int main(void)
     test_2160p60_420();
     test_dynamic_hdr();
     test_encryption();
+    test_hdcp_version();
     test_changes();
     test_color();
     printf(s_failures == 0 ? "GSV2002 driver: all tests passed\n" : "GSV2002 driver: %d failures\n", s_failures);

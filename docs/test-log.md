@@ -48,6 +48,19 @@ Source: a computer at 1440x900, 75 Hz. Screen: a VGA monitor behind an HDMI conv
 | HDCP | 1.4 running on both outputs |
 | Chip restarted four times | Picture back about 2 seconds later each time |
 | Simulated chip: 1080p, 4K60 in HDR10, HDR10+, Dolby Vision and HLG, 4:2:0, HDCP, unplugging | Passed. A 4K60 bug was found and fixed this way, after the test on the box |
-| Not tested | A real 4K or HDR picture, sound, a TV, SPI reception by the CBU |
+| Not tested | SPI reception by the CBU |
+
+### Fire TV Stick through the box to a TV
+
+Source: Fire TV Stick 4K Max, 2160p at 59.94 Hz. Screen: a 4K LG TV with HDR10 and HLG. The version of HDCP is what the Fire TV Stick reports.
+
+| Test | Result |
+|---|---|
+| Picture and sound | Correct |
+| HDR | The TV shows its HDR logo |
+| HDCP, first build | 1.4, against 2.2 with the stick plugged straight into the same port |
+| Cause | Bit 6 of register `00bd` limits the source to HDCP 1.4. The driver always set it. The stock firmware sets it only when the screen does not know HDCP 2.2 |
+| HDCP, after the fix | 2.2, and the stick reports Ultra HD as available |
+| Not tested | A protected 4K film, the picture read by the capture side, a soundbar in between |
 
 The Raspberry Pi reported undervoltage during the reads. Use a solid supply before writing.

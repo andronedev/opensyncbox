@@ -3,7 +3,7 @@
 > [!WARNING]
 > The Wi-Fi module firmware builds and passes every check that needs no hardware, but has not run on a box yet.
 >
-> **On the 6204000102, the open ESP32 firmware has only been tried with a 1440x900 computer picture.** 4K and HDR are tested on a simulated chip only.
+> **On the 6204000102, the open ESP32 firmware passes 4K60, HDR and sound to one TV, from one Fire TV Stick.** What the capture side reads from such a picture has not been checked yet.
 
 ## How it works
 
@@ -42,7 +42,7 @@ matiserv's firmware was written for the first board. We add our own driver, in [
 | TV | Gets the picture unchanged, with its audio and HDR information |
 | Capture | Gets RGB. Above 169 MHz (4K), the chip scales it down first |
 | HDR | Reads SDR, HDR10, HDR10+, Dolby Vision or HLG and passes it on with the picture |
-| HDCP | The chip encrypts both outputs when the source is encrypted. They stay black until this works |
+| HDCP | The chip encrypts both outputs when the source is encrypted. They stay black until this works. The source may use HDCP 2.2 only when the TV knows it, otherwise 1.4 |
 
 `hdmi log` on the console lists format changes, and `hdmi reset` restarts the chip.
 

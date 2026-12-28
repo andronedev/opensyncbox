@@ -98,7 +98,7 @@ static struct {
 } s_in;
 
 static struct {
-    bool present, edid_ready, scdc;
+    bool present, edid_ready, scdc, hdcp2;
     uint32_t since;
 } s_sink;
 
@@ -344,14 +344,31 @@ static void output_color(const output_t *out)
     }
 }
 
-// Writes one byte to the TV over the display data channel.
-static void sink_write(uint8_t device, uint8_t offset, uint8_t value)
+// Moves one byte over the display data channel of the TV. Bit 0 of `device` selects a read.
+static bool sink_transfer(uint8_t device, uint8_t offset)
 {
     put(s_tv.link | 0x1e, device);
     put(s_tv.link | 0x20, offset);
-    put(s_tv.link | 0x21, value);
     put(s_tv.link | 0x22, get(s_tv.link | 0x22) | 0x01);    // written even when already set: it starts the transfer
-    for (int i = 0; i < 24 && (get(s_tv.link | 0x1c) & 0x01) == 0; i++) gsv_hal_sleep_ms(1);
+    for (int i = 0; i < 24; i++) {
+        if ((get(s_tv.link | 0x1c) & 0x01) != 0) return true;
+        gsv_hal_sleep_ms(1);
+    }
+    return false;
+}
+
+static void sink_write(uint8_t device, uint8_t offset, uint8_t value)
+{
+    put(s_tv.link | 0x21, value);
+    sink_transfer(device, offset);
+}
+
+static bool sink_has_hdcp2(void)
+{
+    for (int attempt = 0; attempt < 3; attempt++) {
+        if (sink_transfer(0x75, 0x50)) return get(s_tv.link | 0x1d) == 0x04;    // HDCP2Version
+    }
+    return false;
 }
 
 static void output_enable(output_t *out, bool scrambling)
@@ -662,6 +679,7 @@ static void eq_poll(void)
         eq_accept();
         s_in.equalized = true;
     } else if (retry) {
+        if ((get(0x033a) & 0x02) != 0) pulse(0x2115, 0x01);  // HDCP 2.2 starts again with the new settings
         eq_apply(true, strong);
     }
 }
@@ -866,7 +884,9 @@ static void input_encryption(void)
     if ((v & 0x10) != 0) put(0x0339, v | 0x40);
     if ((latch & 0x01) != 0) put(0x035f, latch | 0x04);
     const bool encrypted = (v & 0x20) != 0;
-    if (encrypted != s_status.encrypted) gsv_hal_log("input: %s", encrypted ? "encrypted" : "not encrypted");
+    if (encrypted != s_status.encrypted) {
+        gsv_hal_log("input: %s", !encrypted ? "not encrypted" : (get(0x033a) & 0x02) != 0 ? "HDCP 2.2" : "HDCP 1.4");
+    }
     s_status.encrypted = encrypted;
 }
 
@@ -934,7 +954,7 @@ static void input_write_edid(const uint8_t *edid)
     put_block(0x2652, no_address, sizeof(no_address));
     set(0x267d, 0x01, 0);
     set(0x2677, 0x04, 0x04);
-    set(0x00bd, 0x40, 0x40);
+    set(0x00bd, 0x40, s_sink.hdcp2 ? 0 : 0x40);             // 1.4 only, or whatever the source prefers
 }
 
 static void sink_poll(void)
@@ -949,7 +969,7 @@ static void sink_poll(void)
         s_sink.since = gsv_hal_now_ms();
         if (!present) {
             gsv_hal_log("TV: unplugged");
-            s_sink.edid_ready = s_sink.scdc = s_status.sink = false;
+            s_sink.edid_ready = s_sink.scdc = s_sink.hdcp2 = s_status.sink = false;
             input_hpd(false);
             output_reset(&s_tv);
             sink_edid_restart();
@@ -971,11 +991,13 @@ static void sink_poll(void)
         return;
     }
     s_sink.scdc = gsv_edid_has_scdc(edid);
+    s_sink.hdcp2 = sink_has_hdcp2();
     gsv_edid_limit(edid);
     input_hpd(false);
     input_write_edid(edid);
     s_sink.edid_ready = s_status.sink = true;
-    gsv_hal_log("TV: EDID copied to the input%s", s_sink.scdc ? ", HDMI 2.0" : "");
+    gsv_hal_log("TV: EDID copied to the input%s, HDCP %s", s_sink.scdc ? ", HDMI 2.0" : "",
+                s_sink.hdcp2 ? "2.2" : "1.4");
 }
 
 // ---------------------------------------------------------------------------------------------- start
