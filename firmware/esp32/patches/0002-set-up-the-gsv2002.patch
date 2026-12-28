@@ -1,0 +1,118 @@
+diff --git a/esp32/main/CMakeLists.txt b/esp32/main/CMakeLists.txt
+index db6ec00..044f2a2 100644
+--- a/esp32/main/CMakeLists.txt
++++ b/esp32/main/CMakeLists.txt
+@@ -1,5 +1,6 @@
+ idf_component_register(
+     SRCS "main.c" "sync.c" "capture.c" "spi_out.c" "hdmi.c" "console.c" "params.c" "link.c"
++         "gsv2002.c" "gsv2002_color.c" "gsv2002_edid.c" "gsv2002_i2c.c"
+     INCLUDE_DIRS "."
+     REQUIRES driver esp_driver_mcpwm esp_driver_pcnt esp_adc esp_timer nvs_flash app_update esp_partition vfs
+ )
+diff --git a/esp32/main/hdmi.c b/esp32/main/hdmi.c
+index fea373d..f189824 100644
+--- a/esp32/main/hdmi.c
++++ b/esp32/main/hdmi.c
+@@ -3,6 +3,8 @@
+ // (gs2002_uart_task @ 0x400db3fc) nic nie nadaje i szuka w tekscie wylacznie napisow "HDR:...",
+ // z ktorych wynika tryb HDR; przy trybie innym niz SDR podbija nasycenie (sw_amb_hdr_gain).
+ #include "hdmi.h"
++#include "gsv2002.h"
++#include "gsv2002_i2c.h"
+ #include "pins.h"
+ #include "params.h"
+ #include "sync.h"
+@@ -223,6 +225,65 @@ static void scan_hdr(void)
+     }
+ }
+ 
++// Boards without the HK32: the ESP32 configures the GSV2002 itself. The HK32 logs without pause, so a silent UART
++// and an answer on I2C tell the two boards apart.
++#define HK32_SILENCE_MS 1000
++#define GSV_POLL_MS 10
++
++_Static_assert((int) GSV_HDR10 == HDR_HDR10 && (int) GSV_HDR10_PLUS == HDR_HDR10P && (int) GSV_DOLBY_VISION == HDR_DOLBY
++               && (int) GSV_HLG == HDR_HLG, "gsv_hdr_t and g_hdr_mode use the same codes");
++
++static volatile bool s_gsv_owned = false, s_gsv_restart = false;
++
++void gsv_hal_reset(bool released) { gpio_set_level(PIN_HDMI_RESET, released); }
++
++void gsv_hal_log(const char *format, ...)
++{
++    char text[EV_TXT];
++    va_list ap;
++    va_start(ap, format);
++    vsnprintf(text, sizeof(text), format, ap);
++    va_end(ap);
++    ev_add("%s", text);
++}
++
++static void gsv_publish(void)
++{
++    const gsv_status_t *st = gsv_status();
++    if (st->active) {
++        const char scan = st->interlaced ? 'I' : 'P';
++        if (s_in_w != 0 && (s_in_w != st->width || s_in_h != st->height || s_in_hz != st->refresh_hz || s_in_scan != scan)) {
++            s_fmt_changes = s_fmt_changes + 1;
++        }
++        s_in_w = st->width;
++        s_in_h = st->height;
++        s_in_hz = st->refresh_hz;
++        s_in_scan = scan;
++        g_hdr_mode = (uint8_t) st->hdr;
++    }
++    s_in_active = st->active;
++}
++
++static void gsv_run(void)
++{
++    s_gsv_owned = s_gsv_restart = true;
++    for (;;) {
++        if (s_gsv_restart) {
++            s_gsv_restart = false;
++            if (!gsv_start()) {
++                ev_add("GSV2002 does not answer");
++                vTaskDelay(pdMS_TO_TICKS(1000));
++                s_gsv_restart = true;
++                continue;
++            }
++        }
++        gsv_poll();
++        gsv_publish();
++        track_vsync();
++        vTaskDelay(pdMS_TO_TICKS(GSV_POLL_MS));
++    }
++}
++
+ static void hdmi_rx_task(void *arg)
+ {
+     uint8_t buf[128];
+@@ -231,6 +292,7 @@ static void hdmi_rx_task(void *arg)
+     for (;;) {
+         int n = uart_read_bytes(HDMI_UART_NUM, buf, sizeof(buf), pdMS_TO_TICKS(50));
+         track_vsync();
++        if (s_rx_bytes == s_rx_zero && n <= 0 && esp_timer_get_time() > HK32_SILENCE_MS * 1000 && gsv_i2c_open()) gsv_run();
+         if (n <= 0) continue;
+         s_rx_bytes += (uint32_t) n;
+         bool added = false;
+@@ -310,6 +372,10 @@ int hdmi_scope(uint32_t ms, uint32_t *dur_us, int max, int *first_level)
+ 
+ void hdmi_reset_pulse(void)
+ {
++    if (s_gsv_owned) {
++        s_gsv_restart = true;
++        return;
++    }
+     gpio_set_level(PIN_HDMI_RESET, 0);
+     vTaskDelay(pdMS_TO_TICKS(100));
+     gpio_set_level(PIN_HDMI_RESET, 1);
+@@ -344,7 +410,7 @@ void hdmi_init(void)
+                                  UART_PIN_NO_CHANGE));
+     gpio_set_pull_mode(PIN_HDMI_UART_RX, GPIO_PULLUP_ONLY);      // bez podciagania wolna linia czyta sie jako zera
+     hdmi_apply();
+-    xTaskCreatePinnedToCore(hdmi_rx_task, "hdmi_rx", 3072, NULL, 3, NULL, 0);
++    xTaskCreatePinnedToCore(hdmi_rx_task, "hdmi_rx", 4096, NULL, 3, NULL, 0);
+     ESP_LOGI(TAG, "UART2 %d bps, RX=GPIO%d%s (tylko odbior: log tekstowy MCU ukladu HDMI), reset GPIO%d = 1",
+              HDMI_UART_BAUD, PIN_HDMI_UART_RX, g_params.hdmi_rx_inv ? " odwrocony" : "", PIN_HDMI_RESET);
+ }

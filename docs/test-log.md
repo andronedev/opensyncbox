@@ -37,4 +37,17 @@
 | 4K60 source connected | No HSync or VSync, no picture data |
 | Cause | The stock settings and firmware show that this ESP32 sets up the GSV2002. The open firmware does not |
 
+### GSV2002 driver on the box
+
+Source: a computer at 1440x900, 75 Hz. Screen: a VGA monitor behind an HDMI converter.
+
+| Test | Result |
+|---|---|
+| Chip set up by our driver at power-up | Picture on the screen side and the capture side, 2 to 3 seconds after the start |
+| Picture capture | 74.99 Hz, 941 lines, no late column |
+| HDCP | 1.4 running on both outputs |
+| Chip restarted four times | Picture back about 2 seconds later each time |
+| Simulated chip: 1080p, 4K60 in HDR10, HDR10+, Dolby Vision and HLG, 4:2:0, HDCP, unplugging | Passed. A 4K60 bug was found and fixed this way, after the test on the box |
+| Not tested | A real 4K or HDR picture, sound, a TV, SPI reception by the CBU |
+
 The Raspberry Pi reported undervoltage during the reads. Use a solid supply before writing.

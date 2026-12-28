@@ -3,7 +3,7 @@
 > [!WARNING]
 > The Wi-Fi module firmware builds and passes every check that needs no hardware, but has not run on a box yet.
 >
-> **The open ESP32 firmware does not work on the 6204000102.** It starts, but no picture reaches it. See [HDMI chip set-up](#hdmi-chip-set-up).
+> **On the 6204000102, the open ESP32 firmware has only been tried with a 1440x900 computer picture.** 4K and HDR are tested on a simulated chip only.
 
 ## How it works
 
@@ -32,9 +32,21 @@ The GSV2002 needs to be configured over I2C at power-up. Who does it depends on 
 | Board | Set up by | `hdmi_firmware_type` in the stock ESP32 settings |
 |---|---|---|
 | 3225765, with `3U8` fitted | `3U8`, a separate processor | 0 |
-| 6204000102, `3U8` empty | the stock ESP32 firmware, on GPIO25 (SDA) and GPIO26 (SCL) | 1 |
+| 6204000102, `3U8` empty | the ESP32, on GPIO25 (SDA) and GPIO26 (SCL) | 1 |
 
-matiserv's firmware was written for the first board and does not contain this driver. Until one is written, the 6204000102 must keep its stock ESP32 firmware: a 16 x 16 picture about 10 times a second, with `esp32_firmware: stock`.
+matiserv's firmware was written for the first board. We add our own driver, in [`firmware/esp32/gsv2002`](../firmware/esp32/gsv2002). It takes over when `3U8` stays silent for a second and the chip answers on I2C, so the same firmware suits both boards.
+
+| Task | What the driver does |
+|---|---|
+| Source | Shows it a copy of the TV's EDID, without the HDMI 2.1 link rates the chip cannot carry |
+| TV | Gets the picture unchanged, with its audio and HDR information |
+| Capture | Gets RGB. Above 169 MHz (4K), the chip scales it down first |
+| HDR | Reads SDR, HDR10, HDR10+, Dolby Vision or HLG and passes it on with the picture |
+| HDCP | The chip encrypts both outputs when the source is encrypted. They stay black until this works |
+
+`hdmi log` on the console lists format changes, and `hdmi reset` restarts the chip.
+
+The register values come from watching the stock firmware talk to the chip. The code is our own.
 
 ## Build
 

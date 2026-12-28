@@ -8,6 +8,7 @@ cargo fmt --all --check
 cargo clippy --quiet --workspace --target wasm32-unknown-unknown --release -- -D warnings
 cargo test --quiet --package opensyncbox-core
 "$here/tests/emulate.sh"
+"$here/tests/gsv2002/run.sh"
 "$here/../simulator/build.sh"
 cd "$here/../simulator"
 node --test

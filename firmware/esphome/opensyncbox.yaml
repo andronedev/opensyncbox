@@ -51,8 +51,8 @@ opensyncbox:
   strip_enable_pin:
     number: P8
     inverted: true
-  # Keep "stock" on the 6204000102. "open" is for boards where 3U8 is fitted: see docs/firmware.md.
-  esp32_firmware: stock
+  # Firmware on the ESP32: "open" (built by firmware/esp32/build.sh) or "stock".
+  esp32_firmware: open
   signal:
     name: HDMI signal
   format:

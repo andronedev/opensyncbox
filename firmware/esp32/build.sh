@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the ESP32 firmware from matiserv's source at a fixed commit, with the patches of this folder.
+# Builds the ESP32 firmware from matiserv's source at a fixed commit, with the patches of this folder and our GSV2002 driver.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -13,6 +13,7 @@ fi
 cd "$source"
 git checkout --quiet --force "$commit"
 git apply "$here"/patches/*.patch
+cp "$here"/gsv2002/* esp32/main/
 
 export PLATFORMIO_CORE_DIR="$root/build/pio-esp32"
 "$root/build/venv/bin/pio" run -d esp32
