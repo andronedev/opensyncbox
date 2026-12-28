@@ -1,4 +1,4 @@
-# nqnt-syncbox
+# OpenSyncBox
 
 Local, cloud-free firmware for the Eurodomest / LSC "Smart HDMI Sync Box" sold by Action.
 
