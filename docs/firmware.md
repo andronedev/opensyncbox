@@ -1,7 +1,9 @@
 # Firmware
 
 > [!WARNING]
-> Both firmwares build and pass every check that needs no hardware. Neither has run on a box yet.
+> The Wi-Fi module firmware builds and passes every check that needs no hardware, but has not run on a box yet.
+>
+> **The open ESP32 firmware does not work on the 6204000102.** It starts, but no picture reaches it. See [HDMI chip set-up](#hdmi-chip-set-up).
 
 ## How it works
 
@@ -22,6 +24,17 @@ HDMI -> MX9291 -> ESP32 -> SPI -> Wi-Fi module -> strip
 The core has no hardware access, no memory allocation and no `unsafe` code. The strip has its own task, so it does not wait for Wi-Fi.
 
 The patch turns off the HDR conversion of the ESP32, so that all colour work happens once, in tested code.
+
+## HDMI chip set-up
+
+The GSV2002 needs to be configured over I2C at power-up. Who does it depends on the board:
+
+| Board | Set up by | `hdmi_firmware_type` in the stock ESP32 settings |
+|---|---|---|
+| 3225765, with `3U8` fitted | `3U8`, a separate processor | 0 |
+| 6204000102, `3U8` empty | the stock ESP32 firmware, on GPIO25 (SDA) and GPIO26 (SCL) | 1 |
+
+matiserv's firmware was written for the first board and does not contain this driver. Until one is written, the 6204000102 must keep its stock ESP32 firmware: a 16 x 16 picture about 10 times a second, with `esp32_firmware: stock`.
 
 ## Build
 

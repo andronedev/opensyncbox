@@ -51,8 +51,8 @@ opensyncbox:
   strip_enable_pin:
     number: P8
     inverted: true
-  # "stock" works with the original ESP32 firmware: 16x16 picture at about 10 frames per second.
-  esp32_firmware: open
+  # Keep "stock" on the 6204000102. "open" is for boards where 3U8 is fitted: see docs/firmware.md.
+  esp32_firmware: stock
   signal:
     name: HDMI signal
   format:

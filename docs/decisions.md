@@ -7,6 +7,7 @@
 | 2026-12-28 | Not AmbiHack as is | Needs an ESP32-S3 soldered in place of the CBU |
 | 2026-12-28 | Keep Wi-Fi, on a network without Internet | Updates and Home Assistant without Internet access |
 | 2026-12-28 | matiserv's ESP32 firmware, built from source | 48 x 27 cells at 60 frames per second instead of 16 x 16 at about 10, and no closed firmware on a chip with a radio |
+| 2026-12-28 | Stock ESP32 firmware on the 6204000102 for now | The open one lacks the [HDMI chip set-up](firmware.md#hdmi-chip-set-up) this board needs |
 | 2026-12-28 | Pinned upstream plus a patch, not a fork | Small, readable changes that are easy to move to a newer version |
 | 2026-12-28 | Picture code in Rust | Tested on a computer, and the simulator runs exactly what the box runs |
 | 2026-12-28 | No microphone code | See [Privacy](privacy.md#microphone) |

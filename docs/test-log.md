@@ -28,4 +28,13 @@
 | Simulator | 3 tests passed. Same scene in SDR and HDR10: colours within 2 levels of 255 |
 | Not tested | SPI reception, strip signal, Wi-Fi, web page, timing, picture capture by the ESP32 on this board |
 
+### Open ESP32 firmware on the box
+
+| Test | Result |
+|---|---|
+| Write at 115200 baud, then verify | Correct |
+| Start | Correct, console answers |
+| 4K60 source connected | No HSync or VSync, no picture data |
+| Cause | The stock settings and firmware show that this ESP32 sets up the GSV2002. The open firmware does not |
+
 The Raspberry Pi reported undervoltage during the reads. Use a solid supply before writing.
