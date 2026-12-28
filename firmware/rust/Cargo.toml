@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["core", "ffi"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/andronedev/opensyncbox"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+new_without_default = "allow"
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = true
+codegen-units = 1

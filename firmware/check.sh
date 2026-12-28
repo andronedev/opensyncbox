@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs every check that needs no hardware. Run build.sh first.
+set -eu
+
+here=$(cd "$(dirname "$0")" && pwd)
+cd "$here/rust"
+cargo fmt --all --check
+cargo clippy --quiet --workspace --target wasm32-unknown-unknown --release -- -D warnings
+cargo test --quiet --package opensyncbox-core
+"$here/tests/emulate.sh"
+"$here/../simulator/build.sh"
+cd "$here/../simulator"
+node --test

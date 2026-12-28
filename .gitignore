@@ -7,3 +7,9 @@ dumps/
 build/
 upstream/
 .DS_Store
+target/
+*.a
+*.wasm
+secrets.yaml
+.esphome/
+__pycache__/

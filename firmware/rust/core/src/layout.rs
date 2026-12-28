@@ -1,0 +1,103 @@
+//! Where each zone of the strip sits around the picture, seen from the front of the TV.
+
+use crate::MAX_ZONES;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Side {
+    Left,
+    Top,
+    Right,
+    Bottom,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Corner {
+    BottomLeft,
+    TopLeft,
+    TopRight,
+    BottomRight,
+}
+
+/// One zone: its side and its rank on that side, counted clockwise.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Zone {
+    pub side: Side,
+    pub index: u8,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Layout {
+    pub left: u8,
+    pub top: u8,
+    pub right: u8,
+    pub bottom: u8,
+    pub start: Corner,
+    pub clockwise: bool,
+    /// Zones left dark before the first lit one.
+    pub skip: u8,
+}
+
+/// A rectangle of cells, ends excluded.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Area {
+    pub x0: usize,
+    pub x1: usize,
+    pub y0: usize,
+    pub y1: usize,
+}
+
+impl Layout {
+    /// The strip in wiring order. `None` is a zone that stays dark.
+    pub fn zones(&self) -> [Option<Zone>; MAX_ZONES] {
+        let sides = [
+            (Side::Left, self.left as usize),
+            (Side::Top, self.top as usize),
+            (Side::Right, self.right as usize),
+            (Side::Bottom, self.bottom as usize),
+        ];
+        let used: usize = sides.iter().map(|s| s.1).sum();
+        let first: usize = sides[..self.start as usize].iter().map(|s| s.1).sum();
+        let mut zones = [None; MAX_ZONES];
+        for (step, slot) in zones.iter_mut().skip(self.skip as usize).take(used).enumerate() {
+            let mut at = if self.clockwise { first + step } else { first + 2 * used - 1 - step } % used;
+            for (side, count) in sides {
+                if at < count {
+                    *slot = Some(Zone { side, index: at as u8 });
+                    break;
+                }
+                at -= count;
+            }
+        }
+        zones
+    }
+
+    /// Cells that give a zone its colour. `depth` is a percentage of the picture.
+    pub fn area(&self, zone: Zone, picture: Area, depth: u8) -> Area {
+        let (w, h) = (picture.x1 - picture.x0, picture.y1 - picture.y0);
+        let deep = |size: usize| (size * depth as usize).div_ceil(100).clamp(1, size);
+        let along = |size: usize, count: u8, index: u8| {
+            let (count, index) = (count as usize, index as usize);
+            let start = size * index / count;
+            (start, (size * (index + 1)).div_ceil(count).max(start + 1))
+        };
+        let i = zone.index;
+        match zone.side {
+            Side::Top => {
+                let (a, b) = along(w, self.top, i);
+                Area { x0: picture.x0 + a, x1: picture.x0 + b, y1: picture.y0 + deep(h), ..picture }
+            }
+            Side::Bottom => {
+                let (a, b) = along(w, self.bottom, self.bottom - 1 - i);
+                Area { x0: picture.x0 + a, x1: picture.x0 + b, y0: picture.y1 - deep(h), ..picture }
+            }
+            Side::Left => {
+                let (a, b) = along(h, self.left, self.left - 1 - i);
+                Area { y0: picture.y0 + a, y1: picture.y0 + b, x1: picture.x0 + deep(w), ..picture }
+            }
+            Side::Right => {
+                let (a, b) = along(h, self.right, i);
+                Area { y0: picture.y0 + a, y1: picture.y0 + b, x0: picture.x1 - deep(w), ..picture }
+            }
+        }
+    }
+}

@@ -1,0 +1,136 @@
+# Eurodomest 6204000102: Tuya CBU module (BK7231N) driving the strip, ESP32 reading the picture.
+# Copy secrets.example.yaml to secrets.yaml first, then run ../build.sh.
+
+esphome:
+  name: opensyncbox
+  friendly_name: OpenSyncBox
+
+bk72xx:
+  board: cbu
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+logger:
+  level: INFO
+  # The serial port would slow the strip down. Logs stay available over the network.
+  baud_rate: 0
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  # The strip works without a network, so losing it is no reason to restart.
+  reboot_timeout: 0s
+  ap:
+    ssid: OpenSyncBox
+    password: !secret fallback_password
+
+captive_portal:
+
+api:
+  reboot_timeout: 0s
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+web_server:
+  version: 3
+  # Serve the page from the box. Otherwise the browser would load it from the Internet.
+  local: true
+  auth:
+    username: admin
+    password: !secret web_password
+
+opensyncbox:
+  strip_enable_pin:
+    number: P8
+    inverted: true
+  # "stock" works with the original ESP32 firmware: 16x16 picture at about 10 frames per second.
+  esp32_firmware: open
+  signal:
+    name: HDMI signal
+  format:
+    name: Picture format
+  frame_rate:
+    name: Frame rate
+  rejected_frames:
+    name: Rejected frames
+
+switch:
+  - platform: opensyncbox
+    name: Sync
+    setting: enabled
+  - platform: opensyncbox
+    name: Clockwise
+    setting: clockwise
+    entity_category: config
+  - platform: restart
+    name: Restart
+
+select:
+  - platform: opensyncbox
+    name: Mode
+    setting: mode
+  - platform: opensyncbox
+    name: HDR
+    setting: hdr
+  - platform: opensyncbox
+    name: Start corner
+    setting: start_corner
+  - platform: opensyncbox
+    name: Colour order
+    setting: colour_order
+
+number:
+  - platform: opensyncbox
+    name: Brightness
+    setting: brightness
+    unit_of_measurement: "%"
+  - platform: opensyncbox
+    name: Saturation
+    setting: saturation
+    unit_of_measurement: "%"
+  - platform: opensyncbox
+    name: Extra smoothing
+    setting: smoothing
+    unit_of_measurement: ms
+  - platform: opensyncbox
+    name: Depth
+    setting: depth
+    unit_of_measurement: "%"
+  - platform: opensyncbox
+    name: Zones left
+    setting: left
+  - platform: opensyncbox
+    name: Zones top
+    setting: top
+  - platform: opensyncbox
+    name: Zones right
+    setting: right
+  - platform: opensyncbox
+    name: Zones bottom
+    setting: bottom
+  - platform: opensyncbox
+    name: Dark zones before the first
+    setting: skip
+  - platform: opensyncbox
+    name: Zones on the strip
+    setting: strip_zones
+  - platform: opensyncbox
+    name: Wall correction red
+    setting: red
+    unit_of_measurement: "%"
+  - platform: opensyncbox
+    name: Wall correction green
+    setting: green
+    unit_of_measurement: "%"
+  - platform: opensyncbox
+    name: Wall correction blue
+    setting: blue
+    unit_of_measurement: "%"

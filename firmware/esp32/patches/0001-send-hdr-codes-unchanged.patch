@@ -1,0 +1,18 @@
+diff --git a/esp32/main/params.c b/esp32/main/params.c
+index a5e2482..5350ada 100644
+--- a/esp32/main/params.c
++++ b/esp32/main/params.c
+@@ -69,11 +69,11 @@ void params_defaults(void)
+         .smooth_nz = 30,
+         .dig_limit = 255,
+         .hdr_mode = 0,
+-        .hdr_gain_pct = 200,
++        .hdr_gain_pct = 100,
+         .sat_pct = 100,
+         .mat = {1000, 0, 0, 0, 1000, 0, 0, 0, 1000},
+         .lat_us10 = 41,
+-        .hdr_conv = 1,
++        .hdr_conv = 0,
+         .hdr_white = 203,
+         .grid_w = 48,
+         .grid_h = 27,
