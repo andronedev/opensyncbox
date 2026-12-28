@@ -33,11 +33,13 @@ Read twice and compare. Restoring the backup has not been tested.
 
 **Keep the dump private.** It holds the Wi-Fi password and the Tuya keys of the box.
 
-## ESP32 (not tried yet)
+## ESP32
 
-Header `5J1`, front side, left to right: GND (square), RX, TX. Same three wires and same power rule as above.
+Header `5J1`, front side, left to right: GND (square), RX, TX. Same three wires and same power rule as above. Do not confuse it with `5J2`, just to its left, which has four holes.
 
-1. Hold `5S1` while powering the box, then release it.
-2. `esptool --chip esp32 -p /dev/ttyAMA0 read-flash 0 0x400000 esp32.bin`
+1. Hold `5S1` while powering the box, then release it. The log shows `waiting for download`.
+2. Run [`tools/read_esp32.py`](../tools/read_esp32.py) with `230400`. It reads small blocks, retries the bad ones and compares the result with the MD5 computed by the chip.
 
-The [action-hdmi-sync-box](https://github.com/matiserv/action-hdmi-sync-box) project reads and writes the ESP32 this way on the BK7238 version.
+A single `esptool read-flash` at 460800 baud failed here. At 230400 baud the block reader needed about four minutes.
+
+The backup belongs to the vendor and to one device: never publish it.

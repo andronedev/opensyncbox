@@ -5,7 +5,7 @@ Aim: the manufacturer receives nothing from the box.
 | Part | Risk after the new firmware | Answer |
 |---|---|---|
 | CBU | Tuya application erased. Beken's closed radio libraries remain in the SDK | Network without Internet access |
-| ESP32 | Stock closed firmware, chip has a radio, no antenna seen on the board | Replace it with [open firmware](sources.md) whose source starts neither Wi-Fi nor Bluetooth |
+| ESP32 | Chip has a radio, no antenna seen on the board. No Wi-Fi, Bluetooth or IP code found in the stock firmware | Replace it with [open firmware](sources.md) whose source starts neither Wi-Fi nor Bluetooth |
 | Authentication chip | Unknown | No known radio |
 | GSV2002, MX9291 | Closed, the MX9291 has its own processor. No known radio | Network without Internet access |
 
@@ -16,6 +16,7 @@ Before trusting it:
 1. Erase the old settings area, so the Wi-Fi password and Tuya keys are gone.
 2. Capture the box's traffic on the gateway and list every destination it tries.
 3. Scan for unknown Wi-Fi and Bluetooth transmitters with the box on, then off.
-4. Read the ESP32 flash and look for network code.
+
+The ESP32 result comes from a search of the text in the backup, not from a full disassembly.
 
 Software checks lower the risk but do not prove absence. Only removing or never powering a radio chip does.

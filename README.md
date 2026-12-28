@@ -3,7 +3,7 @@
 Local, cloud-free firmware for the Eurodomest / LSC "Smart HDMI Sync Box" sold by Action.
 
 > [!WARNING]
-> Early work. The original firmware can be read and backed up, but nothing here has been written to a box yet. There is no firmware to install.
+> Early work. The original firmware of both programmable chips can be read and backed up, but nothing here has been written to a box yet. There is no firmware to install.
 
 The box reads the picture passing through its HDMI port and lights a strip behind the TV. As sold, it needs the Tuya app and cloud, and its zones only fit large TVs.
 
@@ -22,7 +22,7 @@ The base for the Wi-Fi module is still being chosen between OpenBeken and ESPHom
 
 | Model | HDMI to analog chip | Wi-Fi module | State |
 |---|---|---|---|
-| 6204000102 | MX9291 | BK7231N (CBU) | Wi-Fi module backed up, used for development |
+| 6204000102 | MX9291 | BK7231N (CBU) | Both firmwares backed up, used for development |
 | 6204000100 | CS5210 | BK7231N (CBU) | Untested here |
 | 3225765 (article number) | MX9291 | BK7238 (T1-U) | Not a target: see [action-hdmi-sync-box](https://github.com/matiserv/action-hdmi-sync-box) |
 
