@@ -11,14 +11,29 @@ Aim: the manufacturer receives nothing from the box.
 
 ## Microphone
 
-The board carries what looks like a microphone: `6U2`, a metal can with a small hole, between the strip port and `HDMI OUT`.
+**The box contains a microphone that its manual does not mention.** It is `6U2`, a small metal can with a hole, between the strip port and `HDMI OUT`. It is wired to the CBU, the chip that talks to the cloud. The [official manual](https://docs.calex.eu/man/6204000100.pdf), which covers the 6204000102, lists Wi-Fi, Bluetooth and voice assistants, but no microphone. The case has no visible hole for it.
 
-- The stock CBU firmware contains a `MIC_MAIN_TASK` and music mode messages.
-- Other projects report it on CBU pin P23, so it is wired to the chip that talks to the cloud.
-- The [official manual](https://docs.calex.eu/man/6204000100.pdf), which covers the 6204000102, does not mention it.
-- Nothing found so far shows that sound leaves the box. This was not measured.
+Nothing found suggests that the stock firmware records or sends sound. We read the code of one backup (TuyaOS 3.11.12, compiled 25 June 2025, box 6204000102):
 
-The normal firmware will contain no microphone code.
+| Question | What the code does |
+|---|---|
+| What is read | 128 samples at a time from analog input 3 (P23), in a buffer that is reused |
+| What is kept | The strongest of 64 frequency levels, reduced to a number from 0 to about 14 |
+| What it is used for | Music mode effects on the strip |
+| When it runs | All the time in music mode while the strip is on. Paused in other modes, apart from a short moment at start-up |
+| Who can read it | Only the converter driver touches the hardware. Besides the microphone task, only temperature and radio calibration open it. The driver functions compared are identical to those of the public Beken SDK |
+| What is sent to Tuya | Settings such as mode, brightness, sensitivity and colours. No path from the sound samples or the level to the network code was found |
+
+### Limits
+
+- This is a reading of the code, not a capture of the traffic. Calls made through pointers were only partly followed.
+- 778 functions, radio code included, match the Beken SDK byte for byte once addresses are ignored. The rest of the closed radio code was not reviewed line by line.
+- The firmware can ask Tuya for a silent update, so a later version could behave differently. The hardware would allow it to send sound.
+- The firmware can also upload its own logs and report Wi-Fi details such as network name and signal.
+
+### Our choice
+
+The normal OpenSyncBox firmware contains no microphone code. Until it is installed, keep the box off the Internet.
 
 ## Network
 

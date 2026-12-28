@@ -7,6 +7,9 @@ Local, cloud-free firmware for the Eurodomest / LSC "Smart HDMI Sync Box" sold b
 
 The box reads the picture passing through its HDMI port and lights a strip behind the TV. As sold, it needs the Tuya app and cloud, and its zones only fit large TVs.
 
+> [!IMPORTANT]
+> The box contains a microphone that its manual does not mention. We found no sign that the stock firmware sends sound, and ours will not use it. See [Privacy](docs/privacy.md#microphone).
+
 ![Both sides of the board with the main parts marked](docs/images/board.png)
 
 ## Goals

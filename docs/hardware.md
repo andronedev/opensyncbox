@@ -44,7 +44,7 @@ With 3U8 empty, the open ESP32 firmware may not detect HDR by itself. It has a m
 | P17 | 20 | SPI MISO, not needed |
 | P0 | 7 | Strip data, inverted by a NOR gate |
 | P8 | 8 | Strip enable, low = on |
-| P23 | 5 | Microphone (analog) |
+| P23 | 5 | Microphone `6U2` (analog input 3, also seen in the stock firmware) |
 | P10 / P11 | 15 / 16 | UART1: log and flashing |
 
 Button `6S2`, next to the CBU, resets the CBU (seen). `5S1` is GPIO0 of the ESP32: held at power-up, it starts the flashing mode (seen).
