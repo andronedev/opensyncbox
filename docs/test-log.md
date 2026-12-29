@@ -70,13 +70,13 @@ Source: Fire TV Stick 4K Max, 2160p at 59.94 Hz. Screen: a 4K LG TV with HDR10 a
 |---|---|
 | First installation over the wires (`6J2`) | Complete in 121 seconds. One earlier attempt stopped at 32 % when the chip went silent, and a second attempt recovered it |
 | Start and Wi-Fi | On the network 4 seconds after the installation. The page asks for its password |
-| Update over Wi-Fi | About 13 seconds, done four times |
+| Update over Wi-Fi | 9 to 13 seconds, done three times |
 | Frames from the ESP32 | 50 per second in 1080p50 HDR10, 60 per second in 4K60 HDR10 |
 | Strip | Lights up and follows the picture, in 1080p. Colours and zones still to be set |
 | ESP32 console and update through the Wi-Fi module | Both work. The new ESP32 firmware confirmed itself after its restart |
 | 4K, first build | The capture side stayed dark while the TV had its picture |
 | Cause | Register `1282` was always set to use measured timing, but those values are only written for formats without a known VIC. The stock firmware uses the built-in timing for the others |
 | 4K, after the fix | 1080p at 59.93 Hz on the capture side, 12 empty cells out of 3888 |
-| Not tested | Colour accuracy, zones on a TV, a network capture, going back to the stock firmware |
+| Not tested | The ESP32 going back to its previous firmware after a bad update, colour accuracy, zones on a TV, a network capture, going back to the stock firmware |
 
 The Raspberry Pi reported undervoltage during the reads. Use a solid supply before writing.
