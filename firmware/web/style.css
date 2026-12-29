@@ -19,6 +19,10 @@ h2, legend, summary { font-size: 1.2rem; font-weight: 600; line-height: 1.25; pa
 header { position: relative; z-index: 1; display: flex; align-items: center; gap: 1.25rem; padding: 1rem 1.25rem; max-width: 88rem; margin: auto; }
 main { max-width: 88rem; margin: auto; padding: 0 1.25rem 3rem; }
 
+footer { display: flex; justify-content: center; gap: 1.5rem; padding: 0 1.25rem 2rem; }
+footer a { display: grid; align-items: center; min-height: 2.75rem; color: var(--soft); text-underline-offset: 0.25em; }
+footer a:hover { color: var(--text); }
+
 /* The wall */
 #stage { position: relative; aspect-ratio: 1000 / 600; margin: 0 -1.25rem; }
 #stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }

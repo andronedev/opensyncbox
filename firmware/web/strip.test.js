@@ -75,6 +75,8 @@ test("both languages say the same things, and the page uses only its own numbers
   const ids = runInNewContext(`[${app.match(/const IDS = \[([^\]]*)\]/)[1]}]`);
   assert.deepEqual(plain(ids), Object.keys(SETTINGS));
   for (const [, key] of html.matchAll(/data-t(?:-label)?="(\w+)"/g)) assert.equal(typeof words.fr[key], "string", key);
-  const addresses = (html + app + style).match(/https?:\/\/[^"')\s]+/g);
+  // Links are only followed on a click, and do not tell where they come from.
+  const loaded = html.replaceAll(/<a href="[^"]+" target="_blank" rel="noreferrer">/g, "");
+  const addresses = (loaded + app + style).match(/https?:\/\/[^"')\s]+/g);
   assert.deepEqual(addresses, ["http://www.w3.org/2000/svg"], "a name, not an address the browser opens");
 });
