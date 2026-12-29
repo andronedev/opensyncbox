@@ -46,7 +46,7 @@ Checked on 2026-12-29:
 | Part | Finding | What it does not prove |
 |---|---|---|
 | Bootloader of the CBU | The 59,932 bytes in the backup are identical to [Beken's public copy](https://github.com/openshwprojects/OpenBK7231N). No text about Wi-Fi, addresses or Tuya in the readable version. Our updates never write to it | Its code was not read line by line |
-| Beken radio libraries | None of the seven asks the rest of the firmware for a connection, a DNS lookup or a socket. They only exchange packets with the open network code | They drive the radio, so they could send raw Wi-Fi frames by themselves |
+| Beken Wi-Fi libraries | None of the seven opens a connection. Every function that sends a frame was found and read: only what joining and keeping a Wi-Fi link needs. [Details](radio-audit.md) | Pointers computed while running cannot be followed |
 | GSV2002, MX9291 | No sign of a radio in the descriptions found | Their full data sheets could not be read, nor the program inside the MX9291 |
 
 So the network remains the real protection, and a capture the real test:
@@ -58,6 +58,8 @@ sudo python3 tools/watch_traffic.py WIFI_INTERFACE BOX_ADDRESS 600
 A first run of 5 minutes, with a film playing, [found nothing going out](test-log.md#traffic-of-the-box).
 
 It runs on the Linux machine that carries the Wi-Fi of the box, changes nothing, and lists every destination. Restart the box during the capture to see its start-up too.
+
+`python3 tools/audit_firmware.py` checks the compiled firmware again after each build.
 
 ## Network
 

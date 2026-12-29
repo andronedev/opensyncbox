@@ -10,4 +10,5 @@ cargo test --quiet --package opensyncbox-core
 "$here/tests/emulate.sh"
 "$here/tests/gsv2002/run.sh"
 "$here/../simulator/build.sh"
+python3 "$here/../tools/audit_firmware.py"
 node --test "$here/../simulator/box.test.js" "$here/web/strip.test.js"

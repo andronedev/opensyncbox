@@ -42,6 +42,8 @@ The TV gets its picture straight from the HDMI chip. Next to that, the box reduc
 
 > [!IMPORTANT]
 > The box contains a microphone that its manual does not mention. We found no sign that the stock firmware sends sound, and ours does not use it. See [Privacy](docs/privacy.md#microphone).
+>
+> The Wi-Fi module also needs closed libraries from its maker. We [checked what they can send](docs/radio-audit.md) and found nothing meant for the manufacturer.
 
 ## Compatible boxes
 
