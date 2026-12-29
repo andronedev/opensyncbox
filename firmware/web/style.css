@@ -92,6 +92,13 @@ input[type="range"]::-webkit-slider-thumb {
 input[type="range"]::-moz-range-thumb {
   width: 0.35rem; height: 1.9rem; border-radius: 0.45rem; background: var(--text); border: 0.25rem solid var(--wall);
 }
+input[type="color"] {
+  appearance: none; width: 5.5rem; height: 2.75rem; padding: 0; border: 0; border-radius: 0.9rem;
+  background: none; cursor: pointer;
+}
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0.9rem; }
+input[type="color"]::-moz-color-swatch { border: 0; border-radius: 0.9rem; }
 select { min-height: 2.75rem; padding: 0 0.9rem; border: 0; border-radius: 0.9rem; background: var(--raised); max-width: 13rem; }
 
 .choices { display: flex; gap: 0.25rem; margin-top: 0.7rem; }
@@ -102,7 +109,8 @@ select { min-height: 2.75rem; padding: 0 0.9rem; border: 0; border-radius: 0.9re
 .choices label:last-child span { border-radius: 0.6rem 1.6rem 1.6rem 0.6rem; }
 .choices input:checked + span { background: var(--lamp); color: var(--on-lamp); border-radius: 1.6rem; }
 
-form { display: grid; gap: 2rem; margin-top: 0.5rem; }
+form, #follow { display: grid; gap: 2rem; }
+form { margin-top: 0.5rem; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 #look, #hand, #fine { display: grid; gap: 1.1rem; }
 form section { display: grid; gap: 0.7rem; }

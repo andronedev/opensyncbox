@@ -8,7 +8,7 @@ The state of the project is in the [README](../README.md#status).
 
 | Part | Language | Role |
 |---|---|---|
-| `firmware/rust/core` | Rust | Checks frames, finds HDR and black bars, computes the colour of each zone, encodes the strip signal |
+| `firmware/rust/core` | Rust | Checks frames, finds HDR and black bars, computes the colour of each zone, reads colours from the network, encodes the strip signal |
 | `firmware/rust/ffi` | Rust | C interface of the core |
 | `firmware/esphome` | C++, Python | Pins, SPI, Wi-Fi, web page, Home Assistant |
 | `firmware/web` | JavaScript | The page of the box |
@@ -103,7 +103,7 @@ Open http://localhost:8080. It plays moving scenes or your own video file, in SD
 
 ## Settings
 
-All of them are on the box's web page and in Home Assistant, and survive a restart.
+All of them are on the box's web page and in Home Assistant, and survive a restart. What the strip shows, its colour and its brightness belong to [the light](#light).
 
 | Setting | Default | Note |
 |---|---|---|
@@ -120,9 +120,78 @@ All of them are on the box's web page and in Home Assistant, and survive a resta
 
 With the open ESP32 firmware, the HDMI chip reports the type of picture. With the stock one nothing does, so the core guesses HDR10 from the picture: it needs about 15 seconds of bright scenes, and a dull ordinary film can fool it. HLG is never guessed. Set the type by hand if colours look wrong.
 
+## Light
+
+In Home Assistant the strip is a light, **Strip**.
+
+| Choice | Strip |
+|---|---|
+| Off | Dark |
+| On, effect **Picture** | Follows the picture. Dark without a signal |
+| On, a colour | That colour on every placed zone, with or without a signal |
+
+- Choosing a colour stops following the picture. The effect Picture goes back to it, and the chosen colour is kept.
+- Turning the light on without more returns to what it showed before.
+- Changes fade, in one second unless the call gives a `transition`. A `flash` is ignored.
+- The brightness is shared by the picture and the colour, from 1 to 100 %. Off is the way to 0.
+- While it follows the picture, the light reports a white that means nothing.
+- The last choice survives a power cut, once ten seconds have passed.
+
+The **Sync** switch is on while the strip is lit and follows the picture. Turning it on starts that, turning it off puts the strip out. With a plain colour it is already off, and turning it off changes nothing. The light, the switch and the page all read and write the same settings of the core, so they cannot disagree.
+
+## Colours from the network
+
+A computer can drive the strip with DDP packets over UDP. This is off by default. Add it to the configuration, with the address of each sender:
+
+```yaml
+opensyncbox:
+  live_colours:
+    port: 4048          # the default
+    allow_from:         # addresses or networks, at least one
+      - 192.0.2.10
+```
+
+| Part of the packet | Accepted |
+|---|---|
+| Flags | Version 1 (`0x40`), with or without push (`0x01`). A time code (`0x10`) is skipped |
+| Data type | `0x0B`, `0x01` or `0x00`: RGB, 8 bits each |
+| Destination | 1 or 255 |
+| Colours | Three bytes for each zone, in the order of the wiring, dark zones before the first included. Up to 64 zones |
+| Offset and length | In bytes, multiples of 3. The length must be exact |
+
+- The colours are shown as sent, at the next update of the strip, about every 8 ms: no fade, no brightness setting, no wall correction. Only the colour order is applied.
+- They take over whatever the light shows, off included. Only the test of a zone from the page comes before them.
+- Zones never sent stay dark. A packet can carry a part of the strip.
+- Two seconds after the last packet, the strip fades back by itself. Repeat a colour that does not change at least once a second.
+- Anything else is dropped without an answer. The log names a sender that is not allowed.
+
+DDP has no password. See [Privacy](privacy.md#colours-from-the-network).
+
+## Sensors for automations
+
+| Entity | Value | In Home Assistant |
+|---|---|---|
+| Picture frozen | On when nothing has moved for a second and a half, off at the first movement or without a signal | Enabled |
+| Picture left colour | `#RRGGBB`, lower half of the left edge | Disabled at first |
+| Picture right colour | `#RRGGBB`, upper half of the right edge | Disabled at first |
+| Picture brightness | 0 to 100 % as the eye judges it, whole picture without its black bars | Disabled at first |
+
+**Picture frozen** cannot tell a pause from a still shot, a menu or a black screen: the picture is all it sees. A player that draws or hides its controls during a pause also makes it go off for a moment. Use it with the state of the player when there is one.
+
+The other three are for screens beside the TV that extend the picture. They come from the picture itself, smoothed, and ignore the state, brightness and correction of the strip. They change at most every two seconds, and only when the difference can be seen. Dark scenes are reported in finer steps, down to `#000000` and 0 %, which are also the values without a picture.
+
+To enable them, open the device in Home Assistant, choose the entity, then its settings. They change all through a film, so keep them out of the history:
+
+```yaml
+recorder:
+  exclude:
+    entities:
+      - sensor.opensyncbox_picture_left_colour
+      - sensor.opensyncbox_picture_right_colour
+      - sensor.opensyncbox_picture_brightness
+```
+
 ## Not there yet
 
-- Ambient light when the TV is off
 - Sending colours to other lamps. The packets are built and tested, not connected
-- Receiving colours from a PC
 - Alerts in Home Assistant

@@ -61,6 +61,11 @@ opensyncbox:
   esp32_console:
     port: 2323
     password: !secret ota_password
+  # Colours sent by a computer, in DDP packets. DDP has no password: name every address that may send.
+  # live_colours:
+  #   port: 4048
+  #   allow_from:
+  #     - 192.0.2.10
   # The page in firmware/web. Without this line, ESPHome shows its own.
   web_page:
   signal:
@@ -71,11 +76,25 @@ opensyncbox:
     name: Frame rate
   rejected_frames:
     name: Rejected frames
+  # On when nothing has moved for a second and a half: a pause, but also any still shot.
+  frozen:
+    name: Picture frozen
+  # For screens beside the TV that extend the picture. Disabled in Home Assistant until you enable them.
+  left_colour:
+    name: Picture left colour
+  right_colour:
+    name: Picture right colour
+  picture_brightness:
+    name: Picture brightness
+
+light:
+  - platform: opensyncbox
+    name: Strip
 
 switch:
   - platform: opensyncbox
     name: Sync
-    setting: enabled
+    setting: sync
   - platform: opensyncbox
     name: Clockwise
     setting: clockwise

@@ -5,7 +5,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+pub mod ambient;
 pub mod colour;
+pub mod ddp;
 pub mod detect;
 pub mod engine;
 pub mod frame;
@@ -13,6 +15,7 @@ pub mod layout;
 pub mod letterbox;
 pub mod sacn;
 pub mod settings;
+pub mod still;
 pub mod strip;
 
 /// Largest number of independently driven zones.

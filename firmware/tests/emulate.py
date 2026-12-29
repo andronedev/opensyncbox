@@ -84,9 +84,15 @@ def main(elf, library):
     damaged[900] ^= 4
     frames.append(bytes(damaged))
 
+    # Colours from the network for zones 2 and 3, and one that claims more than it holds.
+    live = bytes([0x41, 1, 1, 1, 0, 0, 0, 6, 0, 6, 200, 100, 50, 1, 2, 3])
+    # Left out of a firmware built without live_colours.
+    live_step = 10 if "osb_ddp" in board.symbols else None
+
     now, compared, slowest = 0xFFFFF000, 0, {}
-    # Every transfer, then modes and an odd layout.
-    for settings in ({}, {10: 2}, {10: 3, 9: 1}, {10: 1, 9: 2, 0: 5, 1: 9, 2: 7, 3: 4, 5: 1, 6: 2, 7: 40, 8: 2}):
+    # Every transfer, then modes and an odd layout, then a plain colour.
+    for settings in ({}, {10: 2}, {10: 3, 9: 1}, {10: 1, 9: 2, 0: 5, 1: 9, 2: 7, 3: 4, 5: 1, 6: 2, 7: 40, 8: 2},
+                     {22: 1, 23: 0xC08040, 11: 37}):
         for setting, value in settings.items():
             board.call("osb_set", engine, setting, value)
             host.osb_set(host_engine, setting, value)
@@ -99,6 +105,11 @@ def main(elf, library):
                 result = board.call("osb_push", engine, WORK, FRAME, now, count=count)
                 assert result == host.osb_push(host_engine, frame, FRAME, ctypes.c_uint32(now)), "push"
                 slowest["push"] = max(slowest.get("push", 0), board.instructions)
+            if step == live_step:
+                for packet, expected in ((live, 1), (live[:-1], 0)):
+                    board.uc.mem_write(WORK, packet)
+                    assert board.call("osb_ddp", engine, WORK, len(packet), now) == expected, "live colours"
+                    assert host.osb_ddp(host_engine, packet, len(packet), ctypes.c_uint32(now)) == expected
             board.call("osb_tick", engine, now, count=count)
             slowest["tick"] = max(slowest.get("tick", 0), board.instructions)
             host.osb_tick(host_engine, ctypes.c_uint32(now))
@@ -108,8 +119,15 @@ def main(elf, library):
             assert size == host.osb_encode(host_engine, out, 1536), "size"
             assert bytes(board.uc.mem_read(WORK + 0x8000, size)) == out.raw[:size], f"strip bytes differ at step {step}"
             compared += 1
+        report = ctypes.create_string_buffer(12)
+        told = board.call("osb_ambient", engine, WORK, now, count=True)
+        slowest["ambient"] = max(slowest.get("ambient", 0), board.instructions)
+        assert told == host.osb_ambient(host_engine, report, ctypes.c_uint32(now)), "ambient"
+        assert not told or bytes(board.uc.mem_read(WORK, 12)) == report.raw, "ambient colours differ"
+        now = (now + 2_500_000) & 0xFFFFFFFF  # the live colours are over
 
     print(f"{compared} strip updates identical on the chip and on the host")
+    print(f"Live colours: {'identical' if live_step else 'not in this firmware'}")
     print(f"Deepest stack: {board.deepest} bytes")
     for name, count in slowest.items():
         print(f"Slowest {name}: {count} instructions")

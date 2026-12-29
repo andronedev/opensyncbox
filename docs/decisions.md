@@ -12,3 +12,7 @@
 | 2026-12-28 | Picture code in Rust | Tested on a computer, and the simulator runs exactly what the box runs |
 | 2026-12-28 | No microphone code | See [Privacy](privacy.md#microphone) |
 | 2026-12-28 | Back up the ESP32 before writing to it | Only way back to the stock firmware |
+| 2026-12-29 | The core decides what the strip shows. The light, the Sync switch and the page only read and write its settings | One place to look, so they cannot contradict each other, and the simulator runs the same rules |
+| 2026-12-29 | DDP for colours from the network | One small packet for the whole strip, and existing software sends it |
+| 2026-12-29 | `live_colours` needs a list of senders | DDP has no password |
+| 2026-12-29 | Network packets read by the strip task | The main loop can be busy with Home Assistant for longer than a frame |

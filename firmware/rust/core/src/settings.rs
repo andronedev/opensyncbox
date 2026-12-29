@@ -42,7 +42,8 @@ settings! {
     Mode = 9, 0..=2, 0;
     /// 0 automatic, 1 SDR, 2 HDR10, 3 HLG.
     Hdr = 10, 0..=3, 0;
-    Brightness = 11, 0..=100, 100;
+    /// Of the picture and of the plain colour. Dark is what [`Self::Enabled`] is for.
+    Brightness = 11, 1..=100, 100;
     Saturation = 12, 0..=200, 120;
     /// Share of the picture that colours a zone, in percent.
     Depth = 13, 1..=40, 10;
@@ -59,6 +60,10 @@ settings! {
     StartGap = 20, 0..=90, 0;
     /// The same on the last side, after the end of the strip.
     EndGap = 21, 0..=90, 0;
+    /// What the strip shows while it is enabled: 0 the picture, 1 a plain colour.
+    Source = 22, 0..=1, 0;
+    /// The plain colour, as 0xRRGGBB on a screen.
+    Colour = 23, 0..=0xFF_FFFF, 0xFF_AA5A;
 }
 
 pub struct Settings([i32; Setting::ALL.len()]);

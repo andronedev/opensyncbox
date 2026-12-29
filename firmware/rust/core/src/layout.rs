@@ -50,6 +50,20 @@ pub struct Area {
     pub y1: usize,
 }
 
+impl Area {
+    /// The lower half of the left edge and the upper half of the right edge.
+    pub fn lower_left_and_upper_right(self, depth: u8) -> [Self; 2] {
+        let deep = deep(self.x1 - self.x0, depth);
+        let middle = (self.y0 + self.y1) / 2;
+        [Self { x1: self.x0 + deep, y0: middle, ..self }, Self { x0: self.x1 - deep, y1: middle, ..self }]
+    }
+}
+
+/// Cells in `depth` percent of a width or a height.
+fn deep(size: usize, depth: u8) -> usize {
+    (size * depth as usize).div_ceil(100).clamp(1, size)
+}
+
 impl Layout {
     /// The sides and their zones, clockwise from the bottom left corner.
     fn sides(&self) -> [(Side, usize); 4] {
@@ -98,7 +112,7 @@ impl Layout {
     /// Cells that give a zone its colour. `depth` is a percentage of the picture.
     pub fn area(&self, zone: Zone, picture: Area, depth: u8) -> Area {
         let (w, h) = (picture.x1 - picture.x0, picture.y1 - picture.y0);
-        let deep = |size: usize| (size * depth as usize).div_ceil(100).clamp(1, size);
+        let deep = |size: usize| deep(size, depth);
         let (from, to) = self.covered(zone.side);
         let along = |size: usize, count: u8| {
             let (count, index) = (count as usize, zone.index as usize);

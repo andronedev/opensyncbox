@@ -2,8 +2,10 @@
 const IDS = [
   "left", "top", "right", "bottom", "startCorner", "clockwise", "skip", "stripZones", "colourOrder", "mode", "hdr",
   "brightness", "saturation", "depth", "red", "green", "blue", "letterbox", "smoothing", "enabled", "startGap", "endGap",
+  "source", "colour",
 ];
-const LOOK = [["brightness", 0, 100, "%"], ["saturation", 0, 200, "%"], ["smoothing", 0, 1000, "ms"], ["depth", 1, 40, "%"]];
+const BRIGHTNESS = ["brightness", 1, 100, "%"];
+const LOOK = [["saturation", 0, 200, "%"], ["smoothing", 0, 1000, "ms"], ["depth", 1, 40, "%"]];
 const HAND = [
   ["startCorner", "corners"], ["clockwise", "directions"], ["left", 0, 32, ""], ["top", 0, 32, ""], ["right", 0, 32, ""],
   ["bottom", 0, 32, ""], ["startGap", 0, 90, "%"], ["endGap", 0, 90, "%"], ["skip", 0, 32, ""], ["stripZones", 1, 64, ""],
@@ -135,15 +137,25 @@ function slider(min, max, unit) {
   return [input, output];
 }
 
-function modes() {
+function choices(name, texts) {
   const group = make("div", { className: "choices" });
-  [0, 1, 2].forEach((mode) => {
-    const input = make("input", { type: "radio", name: "mode", onchange: () => set("mode", mode) });
+  WORDS.en[texts].forEach((_, value) => {
+    const input = make("input", { type: "radio", name, onchange: () => set(name, value) });
     const text = make("span");
     group.append(make("label", {}, input, text));
-    updates.push(() => ((text.textContent = words.modes[mode]), (input.checked = settings.mode === mode)));
+    updates.push(() => ((text.textContent = words[texts][value]), (input.checked = settings[name] === value)));
   });
   return group;
+}
+
+function colourPicker() {
+  const input = make("input", { type: "color", oninput: () => set("colour", parseInt(input.value.slice(1), 16)) });
+  const label = make("span");
+  updates.push(() => {
+    label.textContent = words.colour;
+    input.value = `#${settings.colour.toString(16).padStart(6, "0")}`;
+  });
+  return make("label", { className: "line" }, label, input);
 }
 
 /* The drawing */
@@ -370,7 +382,9 @@ function screen() {
   if (!live) return words.connecting;
   if (wizard) return STEPS[wizard.step].say();
   if (performance.now() - doneAt < DONE_MS) return words.done;
+  if (live.live) return words.network;
   if (!settings.enabled) return words.off;
+  if (settings.source === 1) return words.plain;
   if (!live.signal) return words.noPicture;
   const size = live.width >= 3840 ? "4K" : `${live.height}p`;
   return [`${size}${["", " HDR", " HLG"][live.hdr]}`, words.rate(live.rate)];
@@ -383,6 +397,8 @@ function render() {
   if (!settings) return;
   $("settings").inert = failures > 2;
   updates.forEach((update) => update());
+  $("plain").hidden = settings.source === 0;
+  $("follow").hidden = settings.source === 1;
   if (wizard) {
     $("light").value = wizard.at;
     $("light").style.setProperty("--fill", `${(wizard.at / lastZone()) * 100}%`);
@@ -402,7 +418,10 @@ function speak() {
   show();
 }
 
-$("mode").append(modes());
+$("source").append(choices("source", "sources"));
+$("plain").append(colourPicker());
+$("bright").append(control(BRIGHTNESS));
+$("mode").append(choices("mode", "modes"));
 $("look").append(...LOOK.map(control));
 $("hand").append(...HAND.map(control));
 $("fine").append(...FINE.map(control));
