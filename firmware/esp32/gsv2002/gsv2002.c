@@ -865,7 +865,9 @@ static void input_format(void)
     if (s_in.encoding != 1 && s_in.depth == 1) khz = khz * 4 / 5;
     if (s_in.encoding != 1 && s_in.depth == 2) khz = khz * 2 / 3;
     s_status.interlaced = (sync & 0x20) != 0;
-    s_status.width = (uint16_t) (field(0x0c, 0x1f) << (s_in.encoding == 3));
+    const uint16_t active_width = field(0x0c, 0x1f);
+    s_status.active_share = total_width != 0 ? (float) active_width / total_width : 0;
+    s_status.width = (uint16_t) (active_width << (s_in.encoding == 3));
     s_status.height = (uint16_t) (field(0x0e, 0x1f) << s_status.interlaced);
     const uint32_t pixels = (uint32_t) total_width * total_height;
     s_status.refresh_hz = pixels != 0 ? (uint8_t) ((khz * 1000ull + pixels / 2) / pixels) : 0;

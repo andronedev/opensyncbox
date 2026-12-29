@@ -27,6 +27,7 @@ typedef struct {
     bool encrypted;         // the source encrypts the picture (HDCP)
     uint16_t width, height;
     uint8_t refresh_hz;
+    float active_share;     // part of each line that holds picture, the rest is blanking
     uint16_t tmds_mhz;
     gsv_hdr_t hdr;
     uint32_t bus_errors;

@@ -1,0 +1,57 @@
+--- a/esp32/main/capture.c
++++ b/esp32/main/capture.c
+@@ -640,10 +640,13 @@
+ // ------------------------------------------------------------------ LUT kod ADC -> 0..255
+ static void build_lut(void)
+ {
+-    const float span = (float) (g_params.white_mv - g_params.black_mv);
++    // black_mv and white_mv are the voltages of codes 0 and 255.
++    const float full = (float) (g_params.white_mv - g_params.black_mv);
++    const float black = (float) g_params.black_mv + (hdmi_limited_range() ? full * 16 / 255 : 0);
++    const float span = hdmi_limited_range() ? full * 219 / 255 : full;
+     for (int code = 0; code < 4096; code++) {
+         const float mv = (float) code * (1500.0f / 4095.0f);   // 2.5 dB: pelna skala ok. 1,5 V
+-        float v = (mv - (float) g_params.black_mv) / (span > 1.0f ? span : 1.0f);
++        float v = (mv - black) / (span > 1.0f ? span : 1.0f);
+         if (v < 0) v = 0;
+         if (v > 1) v = 1;
+         s_lin[code] = (uint8_t) (v * 255.0f + 0.5f);
+@@ -1200,9 +1203,11 @@
+     sync_get_active(total, &vstart, &vlines, &fmt);
+     if (vlines < GRID_H) { if (s_plan != NULL) s_plan = NULL; return; }   // za malo linii obrazu: bez planu
+     const float hb = (float) g_params.hblank_pct10 / 1000.0f;
+-    const float hstart = T * hb * 0.69f + (float) g_params.hoff_us10 / 10.0f;
+-    float hactive = T * (1.0f - hb);
++    // hblank describes 60 Hz. At lower rates only the blanking after the picture grows, and the start follows the pixels.
++    const float share = hdmi_active_share();
++    float hactive = T * (share > 0.3f && share < 1.0f ? share : 1.0f - hb);
+     if (hactive < 1.0f) hactive = 1.0f;
++    const float hstart = hactive * hb * 0.69f / (1.0f - hb) + (float) g_params.hoff_us10 / 10.0f;
+ 
+     plan_t *cur = s_plan;
+     bool need = s_reconf || cur == NULL;
+--- a/esp32/main/hdmi.c
++++ b/esp32/main/hdmi.c
+@@ -264,6 +264,10 @@
+     s_in_active = st->active;
+ }
+ 
++bool hdmi_limited_range(void) { return s_gsv_owned; }
++
++float hdmi_active_share(void) { return s_gsv_owned && s_in_active ? gsv_status()->active_share : 0; }
++
+ static void gsv_run(void)
+ {
+     s_gsv_owned = s_gsv_restart = true;
+--- a/esp32/main/hdmi.h
++++ b/esp32/main/hdmi.h
+@@ -45,3 +45,9 @@
+ void hdmi_log_print(bool clear);
+ // Wysyla surowe bajty po UART2 (fabryczny firmware nic nie nadaje; tylko do eksperymentow).
+ void hdmi_uart_send(const uint8_t *data, size_t len);
++
++// True when our driver feeds the converters: it sends video levels, black at code 16 and white at 235.
++bool hdmi_limited_range(void);
++
++// Part of each line that holds picture, or 0 when unknown. It changes with the refresh rate.
++float hdmi_active_share(void);

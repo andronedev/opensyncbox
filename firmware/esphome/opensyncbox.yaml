@@ -81,7 +81,7 @@ switch:
     setting: clockwise
     entity_category: config
   - platform: opensyncbox
-    name: Ignore black bars
+    name: Ignore side bars
     setting: letterbox
     entity_category: config
   - platform: restart

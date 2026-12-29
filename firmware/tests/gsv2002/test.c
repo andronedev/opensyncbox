@@ -2,6 +2,7 @@
 #include "gsv2002.h"
 #include "gsv2002_color.h"
 #include "gsv2002_edid.h"
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -260,8 +261,22 @@ static void test_2160p60_420(void)
     run(1500);
     const gsv_status_t *s = gsv_status();
     CHECK(s->active && s->scaled && s->width == 3840 && s->height == 2160 && s->refresh_hz == 60);
+    CHECK(fabsf(s->active_share - 3840.0f / 4400) < 0.001f);
     CHECK((s_reg[0x0101] & 7) == 2 && (s_reg[0x1278] & 0x70) == 0x40);
     CHECK(s_scdc[0x20] == 0);
+}
+
+static void test_2160p50(void)
+{
+    picture_t p = s_2160p60;
+    p.total_width = 5280;
+    power_up();
+    plug_tv();
+    send_picture(&p);
+    run(1500);
+    const gsv_status_t *s = gsv_status();
+    CHECK(s->active && s->refresh_hz == 50);
+    CHECK(fabsf(s->active_share - 3840.0f / 5280) < 0.001f);    // longer blanking than at 60 Hz
 }
 
 static void test_dynamic_hdr(void)
@@ -379,6 +394,7 @@ int main(void)
     test_1080p();
     test_2160p60_hdr10();
     test_2160p60_420();
+    test_2160p50();
     test_dynamic_hdr();
     test_encryption();
     test_hdcp_version();
