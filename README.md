@@ -12,8 +12,32 @@ The box reads the picture passing through its HDMI port and lights a strip behin
 - **No soldering.** The original chips stay and get new firmware, and later versions go over Wi-Fi
 - A page in French and English that loads nothing from the Internet, and Home Assistant as an option
 
-> [!WARNING]
-> Young project, running on one 6204000102 with one Fire TV Stick, one soundbar and one TV. A protected 4K film and going back to the stock firmware have not been tested.
+## How it works
+
+![The path of the picture through the box, and who wrote each part](docs/images/overview.svg)
+
+The TV gets its picture straight from the HDMI chip. Next to that, the box reduces a copy to 48 x 27 colours and turns its edges into light.
+
+| In this repository | What it is |
+|---|---|
+| [`firmware/rust`](firmware/rust) | Zones, HDR, side bars, fades and strip signal, in Rust |
+| [`firmware/esphome`](firmware/esphome) | The Wi-Fi module: ESPHome configuration and our component |
+| [`firmware/web`](firmware/web) | The page of the box |
+| [`firmware/esp32`](firmware/esp32) | Our HDMI chip driver, and patches for [matiserv's ESP32 firmware](https://github.com/matiserv/action-hdmi-sync-box), which is downloaded at build time |
+| [`simulator`](simulator) | A TV on screen, driven by the same Rust code |
+| [`docs`](docs) | Guides, hardware notes and test log |
+
+## Status
+
+**It works and has been fairly stable so far. Testing is still going on**, on one 6204000102 with one Fire TV Stick, one soundbar and one TV.
+
+| Works | Still to test |
+|---|---|
+| 4K60 and HDR10 to the TV, with sound | Films at 24 Hz |
+| Strip that follows the picture | The latest black bar fix on a 50 Hz film |
+| Placing the strip and settings from the page | A protected 4K film |
+| Updates of both chips over Wi-Fi | Accuracy of the colours |
+| | Going back to the stock firmware |
 
 > [!IMPORTANT]
 > The box contains a microphone that its manual does not mention. We found no sign that the stock firmware sends sound, and ours does not use it. See [Privacy](docs/privacy.md#microphone).
@@ -39,10 +63,6 @@ The TV in the drawing shows the light of the strip, live. To place the strip, th
 ## Install
 
 You need a Raspberry Pi and three wires, once. The [installation guide](docs/install.md) has photos of both connections and every command.
-
-## How it works
-
-The picture is processed by Rust code that also runs in a [simulator](docs/firmware.md#simulator), with ESPHome around it on the Wi-Fi module.
 
 ## Documentation
 

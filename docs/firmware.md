@@ -1,15 +1,10 @@
 # Firmware
 
-> [!WARNING]
-> Both firmwares run on one 6204000102, with one Fire TV Stick, one soundbar and one TV. 4K60, HDR and sound pass, and the strip follows the picture. The accuracy of the colours has not been checked yet.
+The state of the project is in the [README](../README.md#status).
 
 ## How it works
 
-```
-HDMI -> MX9291 -> ESP32 -> SPI -> Wi-Fi module -> strip
-                  48 x 27 colours,     zones, light,
-                  60 times a second    fades, Wi-Fi
-```
+![The path of the picture through the box, and who wrote each part](images/overview.svg)
 
 | Part | Language | Role |
 |---|---|---|
@@ -17,12 +12,12 @@ HDMI -> MX9291 -> ESP32 -> SPI -> Wi-Fi module -> strip
 | `firmware/rust/ffi` | Rust | C interface of the core |
 | `firmware/esphome` | C++, Python | Pins, SPI, Wi-Fi, web page, Home Assistant |
 | `firmware/web` | JavaScript | The page of the box |
-| `firmware/esp32` | C | [matiserv's firmware](https://github.com/matiserv/action-hdmi-sync-box) at a fixed commit, plus one patch |
+| `firmware/esp32` | C | [matiserv's firmware](https://github.com/matiserv/action-hdmi-sync-box) at a fixed commit, plus three patches and our HDMI chip driver |
 | `simulator` | JavaScript | A TV on screen, driven by the same Rust code |
 
 The core has no hardware access, no memory allocation and no `unsafe` code. The strip has its own task, so it does not wait for Wi-Fi.
 
-The patch turns off the HDR conversion of the ESP32, so that all colour work happens once, in tested code.
+The patches turn off the HDR conversion of the ESP32, so that all colour work happens once, in tested code, connect our driver, and make the capture follow the refresh rate.
 
 ## HDMI chip set-up
 
