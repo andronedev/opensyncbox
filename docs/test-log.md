@@ -102,4 +102,14 @@ The Raspberry Pi reported undervoltage during the reads. Use a solid supply befo
 | Packets towards an address outside the network of the box | 0 |
 | Names asked over DNS | None |
 | What was sent | Answers to our own requests, on ports 80 and 2323, and one ARP frame |
-| Not covered | Start-up, longer periods, and radio frames that do not go through the gateway |
+| Not covered | Start-up |
+
+Frames received from the box by the Wi-Fi card of the gateway, read every minute during the same night, from 03:09 to 08:00. This counts every frame, also those that go no further than the gateway, but not their content.
+
+| Measure | Result |
+|---|---|
+| Frames | 16,839 in 291 minutes, 57 to 63 per minute |
+| Size | 34 bytes, the size of an empty frame, in 290 of the 291 minutes |
+| The other minute | 556 bytes more, when we opened the page of the box ourselves |
+| Reconnections | 0 |
+| Not covered | Start-up, and frames sent to another device or on another channel |
