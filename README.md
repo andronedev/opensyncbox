@@ -2,22 +2,31 @@
 
 Local, cloud-free firmware for the Eurodomest / LSC "Smart HDMI Sync Box" sold by Action.
 
-> [!WARNING]
-> Early work. Both firmwares run on one 6204000102: 4K60, HDR and sound reach the TV, and the strip follows the picture. Colours, zones and going back to the stock firmware have not been checked yet.
+![The page of the box: a drawing of the TV with the light of the strip, live](docs/images/page.png)
 
-The box reads the picture passing through its HDMI port and lights a strip behind the TV. As sold, it needs the Tuya app and cloud, and its zones only fit large TVs.
+The box reads the picture passing through its HDMI port and lights a strip behind the TV. As sold, it needs the Tuya app and cloud, and its zones only fit large TVs. With OpenSyncBox:
+
+- **No Tuya code, no account, no cloud.** Sync works with no network at all
+- **Any TV size.** The box lights a piece of the strip, you click where it is on the drawing. Three or four sides, and strips that stop before the corner
+- **The picture stays intact:** 4K60, HDR10 and sound go through to the TV
+- **No soldering.** The original chips stay and get new firmware, and later versions go over Wi-Fi
+- A page in French and English that loads nothing from the Internet, and Home Assistant as an option
+
+> [!WARNING]
+> Young project, running on one 6204000102 with one Fire TV Stick, one soundbar and one TV. A protected 4K film and going back to the stock firmware have not been tested.
 
 > [!IMPORTANT]
-> The box contains a microphone that its manual does not mention. We found no sign that the stock firmware sends sound, and ours will not use it. See [Privacy](docs/privacy.md#microphone).
+> The box contains a microphone that its manual does not mention. We found no sign that the stock firmware sends sound, and ours does not use it. See [Privacy](docs/privacy.md#microphone).
+
+## Install
+
+![Placing the strip: the box lights a piece, you show where it is](docs/images/placing.png)
+
+You need a Raspberry Pi and three wires, once. The [installation guide](docs/install.md) has photos of both connections and every command.
+
+## Inside
 
 ![Both sides of the board with the main parts marked](docs/images/board.png)
-
-## Goals
-
-- No Tuya code, account or cloud
-- Zones that fit any TV size, with the extra LEDs switched off
-- Sync that works with no network at all, Home Assistant as an option
-- No soldering: the original Wi-Fi module stays and gets new firmware
 
 The picture is processed by Rust code that also runs in a [simulator](docs/firmware.md#simulator), with ESPHome around it on the Wi-Fi module.
 
@@ -33,6 +42,7 @@ The model is printed under the case. All three share the board reference `A4E32M
 
 ## Documentation
 
+- [Install](docs/install.md): wiring photos and commands, step by step
 - [Firmware](docs/firmware.md): how it works, build, settings, simulator
 - [Hardware](docs/hardware.md): chips, pins and picture format
 - [Serial access](docs/serial-access.md): wiring without soldering, backup
