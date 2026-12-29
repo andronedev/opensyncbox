@@ -41,7 +41,7 @@ The TV gets its picture straight from the HDMI chip. Next to that, the box reduc
 | | What the box sends while it starts (nothing left its network in 5 minutes of use) |
 
 > [!IMPORTANT]
-> The box contains a microphone that its manual does not mention. We found no sign that the stock firmware sends sound, and ours does not use it. See [Privacy](docs/privacy.md#microphone).
+> The box contains a microphone (8 on the picture above) that its manual does not mention. We found no sign that the stock firmware sends sound, and ours does not use it. See [Privacy](docs/privacy.md#microphone).
 >
 > The Wi-Fi module also needs closed libraries from its maker. We [checked what they can send](docs/radio-audit.md) and found nothing meant for the manufacturer.
 
