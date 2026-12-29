@@ -43,6 +43,8 @@ matiserv's firmware was written for the first board. We add our own driver, in [
 | HDR | Reads SDR, HDR10, HDR10+, Dolby Vision or HLG and passes it on with the picture |
 | HDCP | The chip encrypts both outputs when the source is encrypted. They stay black until this works. The source may use HDCP 2.2 only when the TV knows it, otherwise 1.4 |
 
+The driver also gives the share of each line that holds picture, which changes with the refresh rate, and the converters are read as video levels, black at 16 and white at 235. The ESP32 needs both to find black bars: it drops those at the top and bottom, and the Wi-Fi module those on the sides.
+
 `hdmi log` on the console lists format changes, and `hdmi reset` restarts the chip.
 
 The register values come from watching the stock firmware talk to the chip. The code is our own.

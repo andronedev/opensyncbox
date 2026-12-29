@@ -81,3 +81,13 @@ Source: Fire TV Stick 4K Max, 2160p at 59.94 Hz. Screen: a 4K LG TV with HDR10 a
 | Not tested | The ESP32 going back to its previous firmware after a bad update, colour accuracy, zones on a TV, a network capture, going back to the stock firmware |
 
 The Raspberry Pi reported undervoltage during the reads. Use a solid supply before writing.
+
+### A wide film at 4K50 HDR
+
+| Test | Result |
+|---|---|
+| Before | Right side dark: the ESP32 used the blanking of 60 Hz. Top and bottom dark: black bars arrived at code 16, not 0, and were taken for picture |
+| Both corrections, set by hand on the running box | Full width read. Bars found: 148 lines at the top and at the bottom. All four sides light up |
+| Final firmware on both chips, over Wi-Fi | Confirmed by the ESP32, settings kept, 0 rejected frames |
+| Final firmware at 4K60 HDR10 | Full width read, about 60 frames per second |
+| Not tested | The final firmware at 50 and 24 Hz |
