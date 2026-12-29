@@ -11,6 +11,7 @@ extern "C" {
 #define OSB_FRAME_OPEN 4416
 #define OSB_FRAME_STOCK 768
 #define OSB_STRIP_BYTES 1536
+#define OSB_SETTINGS 22
 
 typedef struct osb_engine osb_engine;
 
@@ -33,6 +34,7 @@ size_t osb_encode(const osb_engine *engine, uint8_t *out, size_t len);
 const uint8_t *osb_colours(const osb_engine *engine, uint32_t *zones);
 int32_t osb_get(const osb_engine *engine, uint8_t setting);
 void osb_set(osb_engine *engine, uint8_t setting, int32_t value);
+void osb_test(osb_engine *engine, uint32_t first, uint32_t count, uint32_t colour, uint32_t now_us);
 void osb_range(uint8_t setting, int32_t *min, int32_t *max);
 void osb_info(const osb_engine *engine, osb_info_t *info);
 

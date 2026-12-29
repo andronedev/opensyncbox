@@ -35,6 +35,10 @@ pub struct Layout {
     pub clockwise: bool,
     /// Zones left dark before the first lit one.
     pub skip: u8,
+    /// Bare part of the first side before the strip, in percent.
+    pub start_gap: u8,
+    /// Bare part of the last side after the strip, in percent.
+    pub end_gap: u8,
 }
 
 /// A rectangle of cells, ends excluded.
@@ -47,14 +51,19 @@ pub struct Area {
 }
 
 impl Layout {
-    /// The strip in wiring order. `None` is a zone that stays dark.
-    pub fn zones(&self) -> [Option<Zone>; MAX_ZONES] {
-        let sides = [
+    /// The sides and their zones, clockwise from the bottom left corner.
+    fn sides(&self) -> [(Side, usize); 4] {
+        [
             (Side::Left, self.left as usize),
             (Side::Top, self.top as usize),
             (Side::Right, self.right as usize),
             (Side::Bottom, self.bottom as usize),
-        ];
+        ]
+    }
+
+    /// The strip in wiring order. `None` is a zone that stays dark.
+    pub fn zones(&self) -> [Option<Zone>; MAX_ZONES] {
+        let sides = self.sides();
         let used: usize = sides.iter().map(|s| s.1).sum();
         let first: usize = sides[..self.start as usize].iter().map(|s| s.1).sum();
         let mut zones = [None; MAX_ZONES];
@@ -71,31 +80,47 @@ impl Layout {
         zones
     }
 
+    /// The part of a side the strip covers, clockwise, in percent.
+    fn covered(&self, side: Side) -> (usize, usize) {
+        let sides = self.sides();
+        let start = self.start as usize;
+        // Going round clockwise from the start corner, the first and the last side that hold zones.
+        let mut round = (0..4).map(|step| sides[(start + step) % 4]).filter(|s| s.1 > 0).map(|s| s.0);
+        let first = round.next();
+        let last = round.next_back().or(first);
+        let (before, after) =
+            if self.clockwise { (self.start_gap, self.end_gap) } else { (self.end_gap, self.start_gap) };
+        let from = if first == Some(side) { before.min(99) as usize } else { 0 };
+        let bare = if last == Some(side) { after as usize } else { 0 };
+        (from, 100usize.saturating_sub(bare).max(from + 1))
+    }
+
     /// Cells that give a zone its colour. `depth` is a percentage of the picture.
     pub fn area(&self, zone: Zone, picture: Area, depth: u8) -> Area {
         let (w, h) = (picture.x1 - picture.x0, picture.y1 - picture.y0);
         let deep = |size: usize| (size * depth as usize).div_ceil(100).clamp(1, size);
-        let along = |size: usize, count: u8, index: u8| {
-            let (count, index) = (count as usize, index as usize);
-            let start = size * index / count;
-            (start, (size * (index + 1)).div_ceil(count).max(start + 1))
+        let (from, to) = self.covered(zone.side);
+        let along = |size: usize, count: u8| {
+            let (count, index) = (count as usize, zone.index as usize);
+            let edge = |step: usize| size * (from * count + (to - from) * step);
+            let start = edge(index) / (100 * count);
+            (start, edge(index + 1).div_ceil(100 * count).max(start + 1))
         };
-        let i = zone.index;
         match zone.side {
             Side::Top => {
-                let (a, b) = along(w, self.top, i);
+                let (a, b) = along(w, self.top);
                 Area { x0: picture.x0 + a, x1: picture.x0 + b, y1: picture.y0 + deep(h), ..picture }
             }
             Side::Bottom => {
-                let (a, b) = along(w, self.bottom, self.bottom - 1 - i);
-                Area { x0: picture.x0 + a, x1: picture.x0 + b, y0: picture.y1 - deep(h), ..picture }
+                let (a, b) = along(w, self.bottom);
+                Area { x0: picture.x1 - b, x1: picture.x1 - a, y0: picture.y1 - deep(h), ..picture }
             }
             Side::Left => {
-                let (a, b) = along(h, self.left, self.left - 1 - i);
-                Area { y0: picture.y0 + a, y1: picture.y0 + b, x1: picture.x0 + deep(w), ..picture }
+                let (a, b) = along(h, self.left);
+                Area { y0: picture.y1 - b, y1: picture.y1 - a, x1: picture.x0 + deep(w), ..picture }
             }
             Side::Right => {
-                let (a, b) = along(h, self.right, i);
+                let (a, b) = along(h, self.right);
                 Area { y0: picture.y0 + a, y1: picture.y0 + b, x0: picture.x1 - deep(w), ..picture }
             }
         }

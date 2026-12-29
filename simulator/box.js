@@ -10,7 +10,7 @@ const FRAME = HEADER + CELLS + STATUS;
 export const SETTINGS = {
   left: 0, top: 1, right: 2, bottom: 3, startCorner: 4, clockwise: 5, skip: 6, stripZones: 7, colourOrder: 8,
   mode: 9, hdr: 10, brightness: 11, saturation: 12, depth: 13, red: 14, green: 15, blue: 16, letterbox: 17,
-  smoothing: 18, enabled: 19,
+  smoothing: 18, enabled: 19, startGap: 20, endGap: 21,
 };
 
 export const HDR_UNKNOWN = 255;
@@ -69,6 +69,11 @@ export class Box {
 
   tick(now) {
     this.core.osb_tick(this.engine, now >>> 0);
+  }
+
+  /** Lights a few zones in a plain colour (0xRRGGBB) and nothing else. */
+  test(first, count, colour, now) {
+    this.core.osb_test(this.engine, first, count, colour, now >>> 0);
   }
 
   /** R, G and B of every zone, as sent to the strip. */

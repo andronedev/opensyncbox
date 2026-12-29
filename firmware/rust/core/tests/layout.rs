@@ -4,7 +4,7 @@ use opensyncbox_core::layout::{Area, Corner, Layout, Side, Zone};
 const PICTURE: Area = Area { x0: 0, x1: 48, y0: 0, y1: 27 };
 
 fn layout(start: Corner, clockwise: bool) -> Layout {
-    Layout { left: 6, top: 12, right: 6, bottom: 0, start, clockwise, skip: 0 }
+    Layout { left: 6, top: 12, right: 6, bottom: 0, start, clockwise, skip: 0, start_gap: 0, end_gap: 0 }
 }
 
 fn order(layout: Layout) -> Vec<Side> {
@@ -64,7 +64,29 @@ fn zones_cover_their_side_without_a_hole() {
 }
 
 #[test]
+fn a_strip_that_stops_before_the_corner_reads_the_right_height() {
+    let picture = Area { x0: 0, x1: 100, y0: 0, y1: 100 };
+    let area = |layout: &Layout, side, index| layout.area(Zone { side, index }, picture, 10);
+    // Three sides, 20 % bare above the first corner and 10 % above the last one.
+    for (start, clockwise, right, left) in [(Corner::BottomRight, false, 80, 90), (Corner::BottomLeft, true, 90, 80)] {
+        let layout = Layout { start_gap: 20, end_gap: 10, ..layout(start, clockwise) };
+        assert_eq!((area(&layout, Side::Right, 0).y0, area(&layout, Side::Right, 5).y1), (0, right));
+        assert_eq!((area(&layout, Side::Left, 5).y0, area(&layout, Side::Left, 0).y1), (0, left));
+        assert_eq!((area(&layout, Side::Top, 0).x0, area(&layout, Side::Top, 11).x1), (0, 100));
+    }
+    // Four sides, with a strip too short for the bottom: it runs from the right and covers 40 %.
+    let layout = Layout { bottom: 5, end_gap: 60, ..layout(Corner::BottomLeft, true) };
+    assert_eq!((area(&layout, Side::Bottom, 0).x1, area(&layout, Side::Bottom, 4).x0), (100, 60));
+    assert_eq!(area(&layout, Side::Left, 0).y1, 100);
+}
+
+#[test]
 fn survives_impossible_settings() {
+    let only_top = Layout { left: 0, right: 0, start_gap: 90, end_gap: 90, ..layout(Corner::TopLeft, true) };
+    for index in 0..12 {
+        let area = only_top.area(Zone { side: Side::Top, index }, PICTURE, 10);
+        assert!(area.x0 < area.x1 && area.x1 <= 48);
+    }
     for skip in [0, 32] {
         for count in [0, 32] {
             let zones = Layout {

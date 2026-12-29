@@ -73,6 +73,7 @@ Source: Fire TV Stick 4K Max, 2160p at 59.94 Hz. Screen: a 4K LG TV with HDR10 a
 | Update over Wi-Fi | 9 to 13 seconds, done three times |
 | Frames from the ESP32 | 50 per second in 1080p50 HDR10, 60 per second in 4K60 HDR10 |
 | Strip | Lights up and follows the picture, in 1080p. Colours and zones still to be set |
+| Page of the box | Loads and answers in about 25 ms through the network. Refused without the password (401) and from another site (403). The browser contacts the box only |
 | ESP32 console and update through the Wi-Fi module | Both work. The new ESP32 firmware confirmed itself after its restart |
 | 4K, first build | The capture side stayed dark while the TV had its picture |
 | Cause | Register `1282` was always set to use measured timing, but those values are only written for formats without a known VIC. The stock firmware uses the built-in timing for the others |

@@ -16,6 +16,17 @@ const SCENE_CUT: i32 = ONE / 6;
 /// Fractions of a level the dithering can show. More would flicker visibly.
 const DITHER_STEPS: i32 = 2;
 
+/// A test pattern ends by itself after this long, in case the page that asked for it is gone.
+const TEST_TIMEOUT_US: u32 = 5_000_000;
+
+/// A few zones in a plain colour, to find where they are behind the TV.
+struct Test {
+    first: usize,
+    count: usize,
+    colour: [u8; 3],
+    since: u32,
+}
+
 struct Look {
     /// Time to close two thirds of a gap, in microseconds.
     pace: u32,
@@ -46,6 +57,7 @@ pub struct Engine {
     last_frame: Option<u32>,
     last_tick: Option<u32>,
     cut: bool,
+    test: Option<Test>,
 }
 
 impl Engine {
@@ -65,6 +77,7 @@ impl Engine {
             last_frame: None,
             last_tick: None,
             cut: false,
+            test: None,
         }
     }
 
@@ -108,6 +121,11 @@ impl Engine {
         &self.output[..self.get(Setting::StripZones) as usize * 3]
     }
 
+    /// Lights `count` zones from `first` on and nothing else, for a few seconds. No zone ends the test.
+    pub fn test(&mut self, first: usize, count: usize, colour: [u8; 3], now: u32) {
+        self.test = (count > 0).then_some(Test { first, count, colour, since: now });
+    }
+
     fn layout(&self) -> Layout {
         let zones = |s| self.get(s) as u8;
         Layout {
@@ -119,6 +137,8 @@ impl Engine {
                 [self.get(Setting::StartCorner) as usize],
             clockwise: self.get(Setting::Clockwise) == 1,
             skip: zones(Setting::Skip),
+            start_gap: zones(Setting::StartGap),
+            end_gap: zones(Setting::EndGap),
         }
     }
 
@@ -216,6 +236,13 @@ impl Engine {
         }
         if widest < SCENE_CUT / 2 {
             self.cut = false;
+        }
+        self.test = self.test.take().filter(|test| now.wrapping_sub(test.since) < TEST_TIMEOUT_US);
+        if let Some(test) = &self.test {
+            self.output.fill(0);
+            for zone in self.output.as_chunks_mut::<3>().0.iter_mut().skip(test.first).take(test.count) {
+                *zone = test.colour;
+            }
         }
     }
 }

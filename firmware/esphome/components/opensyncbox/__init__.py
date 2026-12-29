@@ -1,7 +1,10 @@
+import gzip
 from pathlib import Path
+import re
 
 import esphome.codegen as cg
-from esphome.components import binary_sensor, sensor, socket, text_sensor
+from esphome.components import binary_sensor, sensor, socket, text_sensor, web_server_base
+from esphome.components.web_server_base import CONF_WEB_SERVER_BASE_ID
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_ID,
@@ -27,9 +30,12 @@ CONF_REJECTED_FRAMES = "rejected_frames"
 CONF_SETTING = "setting"
 CONF_SIGNAL = "signal"
 CONF_STRIP_ENABLE_PIN = "strip_enable_pin"
+CONF_WEB_PAGE = "web_page"
 
 # Built by firmware/build.sh.
 LIBRARY = Path(__file__).parent / "libopensyncbox.a"
+
+PAGE = Path(__file__).parents[3] / "web" / "index.html"
 
 # Same numbers as firmware/rust/core/src/settings.rs.
 SETTINGS = {
@@ -53,10 +59,13 @@ SETTINGS = {
     "letterbox": 17,
     "smoothing": 18,
     "enabled": 19,
+    "start_gap": 20,
+    "end_gap": 21,
 }
 
 opensyncbox_ns = cg.esphome_ns.namespace("opensyncbox")
 OpenSyncBox = opensyncbox_ns.class_("OpenSyncBox", cg.Component)
+WebPage = opensyncbox_ns.class_("WebPage", cg.Component)
 
 
 def reserve_sockets(config):
@@ -77,6 +86,15 @@ CONFIG_SCHEMA = cv.All(
                     cv.Optional(CONF_PORT, default=2323): cv.port,
                     cv.Required(CONF_PASSWORD): cv.All(cv.string_strict, cv.Length(min=8, max=80)),
                 }
+            ),
+            cv.Optional(CONF_WEB_PAGE): cv.All(
+                lambda value: value or {},
+                cv.Schema(
+                    {
+                        cv.GenerateID(): cv.declare_id(WebPage),
+                        cv.GenerateID(CONF_WEB_SERVER_BASE_ID): cv.use_id(web_server_base.WebServerBase),
+                    }
+                ).extend(cv.COMPONENT_SCHEMA),
             ),
             cv.Optional(CONF_SIGNAL): binary_sensor.binary_sensor_schema(
                 device_class=DEVICE_CLASS_CONNECTIVITY,
@@ -118,6 +136,15 @@ async def register_setting(var, config):
     cg.add(var.set_setting(SETTINGS[config[CONF_SETTING]]))
 
 
+def build_page():
+    """The page with its styles and scripts inside, compressed."""
+    page = PAGE.read_text(encoding="utf-8")
+    read = lambda name: (PAGE.parent / name).read_text(encoding="utf-8")  # noqa: E731
+    page = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>{read(m[1])}</style>", page)
+    page = re.sub(r'<script src="([^"]+)"></script>', lambda m: f"<script>{read(m[1])}</script>", page)
+    return gzip.compress(page.encode(), mtime=0)
+
+
 async def to_code(config):
     if not LIBRARY.exists():
         raise cv.Invalid(f"{LIBRARY.name} is missing: run firmware/build.sh")
@@ -130,6 +157,13 @@ async def to_code(config):
     if console := config.get(CONF_ESP32_CONSOLE):
         cg.add_define("USE_OPENSYNCBOX_CONSOLE")
         cg.add(var.set_console(console[CONF_PORT], console[CONF_PASSWORD]))
+    if page := config.get(CONF_WEB_PAGE):
+        cg.add_define("USE_OPENSYNCBOX_PAGE")
+        content = build_page()
+        cg.extern_progmem_array("OPENSYNCBOX_PAGE", cg.uint8, list(content))
+        cg.add_define("OPENSYNCBOX_PAGE_SIZE", len(content))
+        server = await cg.get_variable(page[CONF_WEB_SERVER_BASE_ID])
+        await cg.register_component(cg.new_Pvariable(page[CONF_ID], var, server), page)
     if CONF_SIGNAL in config:
         cg.add(var.set_signal_sensor(await binary_sensor.new_binary_sensor(config[CONF_SIGNAL])))
     if CONF_FORMAT in config:

@@ -13,6 +13,10 @@ external_components:
       type: local
       path: components
 
+preferences:
+  # A new setting survives a power cut after this long.
+  flash_write_interval: 10s
+
 logger:
   level: INFO
   # The serial port would slow the strip down. Logs stay available over the network.
@@ -57,6 +61,8 @@ opensyncbox:
   esp32_console:
     port: 2323
     password: !secret ota_password
+  # The page in firmware/web. Without this line, ESPHome shows its own.
+  web_page:
   signal:
     name: HDMI signal
   format:
@@ -73,6 +79,10 @@ switch:
   - platform: opensyncbox
     name: Clockwise
     setting: clockwise
+    entity_category: config
+  - platform: opensyncbox
+    name: Ignore black bars
+    setting: letterbox
     entity_category: config
   - platform: restart
     name: Restart
@@ -123,6 +133,14 @@ number:
   - platform: opensyncbox
     name: Dark zones before the first
     setting: skip
+  - platform: opensyncbox
+    name: Gap before the strip
+    setting: start_gap
+    unit_of_measurement: "%"
+  - platform: opensyncbox
+    name: Gap after the strip
+    setting: end_gap
+    unit_of_measurement: "%"
   - platform: opensyncbox
     name: Zones on the strip
     setting: strip_zones

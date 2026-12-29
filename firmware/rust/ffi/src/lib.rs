@@ -11,6 +11,7 @@ use opensyncbox_core::settings::Setting;
 use opensyncbox_core::strip::{self, BYTES_PER_ZONE};
 
 const _: () = assert!(MAX_ZONES * BYTES_PER_ZONE == 1536, "update OSB_STRIP_BYTES");
+const _: () = assert!(Setting::ALL.len() == 22, "update OSB_SETTINGS");
 const _: () = assert!(frame::OPEN_LEN == 4416, "update OSB_FRAME_OPEN");
 const _: () = assert!(frame::STOCK_LEN == 768, "update OSB_FRAME_STOCK");
 
@@ -117,6 +118,16 @@ pub unsafe extern "C" fn osb_set(engine: *mut Engine, setting: u8, value: i32) {
     if let Some(setting) = Setting::from_id(setting) {
         unsafe { &mut *engine }.set(setting, value);
     }
+}
+
+/// Shows a test pattern. `colour` is 0xRRGGBB.
+///
+/// # Safety
+/// `engine` must come from [`osb_start`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn osb_test(engine: *mut Engine, first: u32, count: u32, colour: u32, now: u32) {
+    let [_, red, green, blue] = colour.to_be_bytes();
+    unsafe { &mut *engine }.test(first as usize, count as usize, [red, green, blue], now);
 }
 
 /// Gives the lowest and highest values of a setting.

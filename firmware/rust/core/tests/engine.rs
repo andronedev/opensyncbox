@@ -189,3 +189,25 @@ fn every_setting_accepts_its_whole_range() {
         }
     }
 }
+
+#[test]
+fn a_test_pattern_replaces_the_picture_then_ends() {
+    let (mut engine, mut now) = (engine(), 0);
+    let white = wire(|_, _| [255; 3], SDR);
+    run(&mut engine, &white, 200, &mut now);
+    engine.test(3, 2, [9, 8, 7], now);
+    run(&mut engine, &white, 1, &mut now);
+    let lit: Vec<usize> = (0..28).filter(|&i| zone(&engine, i) != [0; 3]).collect();
+    assert_eq!((lit, zone(&engine, 3)), (vec![3, 4], [9, 8, 7]));
+    engine.test(0, 0, [0; 3], now);
+    run(&mut engine, &white, 1, &mut now);
+    assert_ne!(zone(&engine, 0), [0; 3]);
+    engine.test(60, 99, [1; 3], now);
+    for _ in 0..700 {
+        now = now.wrapping_add(8_333);
+        engine.tick(now);
+    }
+    engine.push(&parse(&white), now);
+    engine.tick(now.wrapping_add(8_333));
+    assert_ne!(zone(&engine, 0), [0; 3], "the test ended by itself");
+}

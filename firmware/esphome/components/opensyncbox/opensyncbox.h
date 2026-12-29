@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 #include "esphome/core/component.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/helpers.h"
@@ -15,6 +17,8 @@
 #include "opensyncbox_core.h"
 
 namespace esphome::opensyncbox {
+
+class Setting;
 
 /// Receives pictures from the ESP32, hands them to the Rust core and drives the strip.
 class OpenSyncBox : public Component {
@@ -37,6 +41,13 @@ class OpenSyncBox : public Component {
 
   int32_t get(uint8_t setting);
   void set(uint8_t setting, int32_t value);
+  void add_setting(uint8_t id, Setting *setting) { this->settings_[id] = setting; }
+  /// Changes a setting through its entity, which saves it and tells Home Assistant. Main loop only.
+  void apply(uint8_t setting, int32_t value);
+  /// Lights a few zones in a plain colour (0xRRGGBB) for five seconds, or until a call with no zone.
+  void test(uint32_t first, uint32_t count, uint32_t colour);
+  /// The state, the settings and the colours of the strip, as JSON.
+  std::string live();
 
  protected:
   static void receive_task(void *box);
@@ -54,6 +65,7 @@ class OpenSyncBox : public Component {
 #ifdef USE_OPENSYNCBOX_CONSOLE
   Esp32Console *console_{nullptr};
 #endif
+  Setting *settings_[OSB_SETTINGS]{};
   osb_engine *engine_{nullptr};
   Mutex engine_lock_;
   bool stock_esp32_{false};
@@ -68,6 +80,7 @@ class OpenSyncBox : public Component {
   volatile uint32_t frames_{0};
   volatile uint32_t rejected_{0};
   uint32_t reported_frames_{0};
+  volatile uint32_t frame_rate_{0};
   uint32_t last_report_{0};
 };
 
@@ -75,7 +88,11 @@ class OpenSyncBox : public Component {
 class Setting : public Component {
  public:
   void set_box(OpenSyncBox *box) { this->box_ = box; }
-  void set_setting(uint8_t setting) { this->setting_ = setting; }
+  void set_setting(uint8_t setting) {
+    this->setting_ = setting;
+    this->box_->add_setting(setting, this);
+  }
+  virtual void apply(int32_t value) = 0;
   float get_setup_priority() const override { return setup_priority::DATA; }
 
  protected:
@@ -97,6 +114,8 @@ class SettingNumber : public number::Number, public Setting {
     this->publish_state(this->restore_(this->make_entity_preference<int32_t>()));
   }
 
+  void apply(int32_t value) override { this->make_call().set_value(value).perform(); }
+
  protected:
   void control(float value) override {
     this->store_(static_cast<int32_t>(value));
@@ -108,6 +127,8 @@ class SettingSelect : public select::Select, public Setting {
  public:
   void setup() override { this->publish_state(this->restore_(this->make_entity_preference<int32_t>())); }
 
+  void apply(int32_t value) override { this->make_call().set_index(value).perform(); }
+
  protected:
   void control(size_t index) override {
     this->store_(static_cast<int32_t>(index));
@@ -118,6 +139,8 @@ class SettingSelect : public select::Select, public Setting {
 class SettingSwitch : public switch_::Switch, public Setting {
  public:
   void setup() override { this->publish_state(this->restore_(this->make_entity_preference<int32_t>()) != 0); }
+
+  void apply(int32_t value) override { this->control(value != 0); }
 
  protected:
   void write_state(bool state) override {

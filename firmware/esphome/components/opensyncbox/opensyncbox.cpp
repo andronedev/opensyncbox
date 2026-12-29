@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <algorithm>
 #include <atomic>
+#include <cstring>
 #include <utility>
 
 #include "esphome/core/log.h"
@@ -163,6 +164,7 @@ void OpenSyncBox::loop() {
   const uint32_t frames = this->frames_;
   const float rate = (frames - this->reported_frames_) * 1000.0f / elapsed;
   this->reported_frames_ = frames;
+  this->frame_rate_ = static_cast<uint32_t>(rate + 0.5f);
 
   if (this->signal_sensor_ != nullptr)
     this->signal_sensor_->publish_state(info.signal);
@@ -200,6 +202,46 @@ int32_t OpenSyncBox::get(uint8_t setting) {
 void OpenSyncBox::set(uint8_t setting, int32_t value) {
   LockGuard guard(this->engine_lock_);
   osb_set(this->engine_, setting, value);
+}
+
+void OpenSyncBox::apply(uint8_t setting, int32_t value) {
+  if (setting < OSB_SETTINGS && this->settings_[setting] != nullptr)
+    this->settings_[setting]->apply(value);
+}
+
+void OpenSyncBox::test(uint32_t first, uint32_t count, uint32_t colour) {
+  LockGuard guard(this->engine_lock_);
+  osb_test(this->engine_, first, count, colour, micros());
+}
+
+std::string OpenSyncBox::live() {
+  osb_info_t info;
+  int32_t settings[OSB_SETTINGS];
+  uint8_t colours[OSB_STRIP_BYTES / 8];
+  uint32_t zones;
+  {
+    LockGuard guard(this->engine_lock_);
+    osb_info(this->engine_, &info);
+    for (uint8_t i = 0; i < OSB_SETTINGS; i++)
+      settings[i] = osb_get(this->engine_, i);
+    memcpy(colours, osb_colours(this->engine_, &zones), sizeof(colours));
+  }
+  char text[128];
+  snprintf(text, sizeof(text),
+           "{\"signal\":%u,\"hdr\":%u,\"width\":%u,\"height\":%u,\"rate\":%u,\"rejected\":%u,\"settings\":[", info.signal,
+           info.transfer, info.width, info.height, (unsigned) this->frame_rate_, (unsigned) this->rejected_);
+  std::string json = text;
+  json.reserve(700);
+  for (uint8_t i = 0; i < OSB_SETTINGS; i++) {
+    snprintf(text, sizeof(text), i == 0 ? "%d" : ",%d", (int) settings[i]);
+    json += text;
+  }
+  json += "],\"strip\":\"";
+  for (uint32_t i = 0; i < zones * 3; i++) {
+    snprintf(text, sizeof(text), "%02x", colours[i]);
+    json += text;
+  }
+  return json + "\"}";
 }
 
 int32_t Setting::restore_(ESPPreferenceObject storage) {

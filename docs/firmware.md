@@ -16,6 +16,7 @@ HDMI -> MX9291 -> ESP32 -> SPI -> Wi-Fi module -> strip
 | `firmware/rust/core` | Rust | Checks frames, finds HDR and black bars, computes the colour of each zone, encodes the strip signal |
 | `firmware/rust/ffi` | Rust | C interface of the core |
 | `firmware/esphome` | C++, Python | Pins, SPI, Wi-Fi, web page, Home Assistant |
+| `firmware/web` | JavaScript | The page of the box |
 | `firmware/esp32` | C | [matiserv's firmware](https://github.com/matiserv/action-hdmi-sync-box) at a fixed commit, plus one patch |
 | `simulator` | JavaScript | A TV on screen, driven by the same Rust code |
 
@@ -60,6 +61,21 @@ firmware/check.sh        # every check without hardware
 
 Compiled firmware contains your Wi-Fi password. Do not share it.
 
+## The page of the box
+
+Open the address of the box in a browser. The user is `admin` and the password is `web_password` from `secrets.yaml`. The page is in French and English.
+
+The TV in the drawing shows the strip as it is right now. **Place the strip** sets the zones without counting them: the box lights one piece, and you show on the drawing where it is. It handles a strip on three or four sides, one that stops before a corner, and one that is too long.
+
+The page talks to the box only, and its security policy makes the browser refuse any other address. Without `web_page` in the configuration, ESPHome shows its own page, which loads its icons from the Internet.
+
+To work on it, in front of a make-believe box that runs the real core:
+
+```sh
+simulator/build.sh
+node firmware/web/serve.js   # http://localhost:8090
+```
+
 ## Update over Wi-Fi
 
 Only the first installation needs wires. After that, for the Wi-Fi module:
@@ -99,12 +115,13 @@ All of them are on the box's web page and in Home Assistant, and survive a resta
 | Zones left, top, right, bottom | 6, 12, 6, 0 | The rest of the strip stays dark |
 | Start corner, clockwise | Bottom right, no | Seen from the front, strip installed as in the manual |
 | Dark zones before the first | 0 | If the strip starts away from the corner |
+| Gap before and after the strip | 0 % each | Bare part of the first and last sides, for a strip that stops before the corner |
 | Colour order | BRG | Change it if red, green and blue are swapped |
 | Wall correction | 100 % each | Lower the colour the wall adds |
 
 ### HDR
 
-On the 6204000102 nothing tells the ESP32 whether the picture is HDR. The core guesses HDR10 from the picture: it needs about 15 seconds of bright scenes, and a dull ordinary film can fool it. HLG is never guessed. Set the mode by hand if colours look wrong.
+With the open ESP32 firmware, the HDMI chip reports the type of picture. With the stock one nothing does, so the core guesses HDR10 from the picture: it needs about 15 seconds of bright scenes, and a dull ordinary film can fool it. HLG is never guessed. Set the type by hand if colours look wrong.
 
 ## Not there yet
 

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>OpenSyncBox</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<body>
+<header>
+  <h1>OpenSyncBox</h1>
+  <button id="language" class="quiet" type="button"></button>
+  <label class="switch"><span data-t="strip"></span><input type="checkbox" role="switch" data-setting="enabled"></label>
+</header>
+<main>
+  <section id="stage" data-t-label="stage">
+    <svg viewBox="0 0 1000 600" aria-hidden="true">
+      <g id="glow"></g>
+      <g id="leds"></g>
+    </svg>
+    <div id="screen" role="status"><p id="say"></p><p id="hint"></p></div>
+    <div id="corners"></div>
+  </section>
+
+  <section id="wizard" hidden>
+    <div id="answers"></div>
+    <div id="mover">
+      <button type="button" class="step" data-move="-1">−</button>
+      <input type="range" id="light" min="0" data-t-label="light">
+      <button type="button" class="step" data-move="1">+</button>
+    </div>
+    <div id="ends"></div>
+    <div class="row">
+      <button id="back" class="quiet" type="button" data-t="back"></button>
+      <button id="cancel" class="quiet" type="button" data-t="cancel"></button>
+    </div>
+  </section>
+
+  <form id="settings" autocomplete="off">
+    <fieldset id="mode"><legend data-t="mode"></legend></fieldset>
+    <div id="look"></div>
+    <section>
+      <h2 data-t="placement"></h2>
+      <p id="summary"></p>
+      <div class="row">
+        <button id="place" class="main" type="button" data-t="place"></button>
+        <button id="colours" type="button" data-t="checkColours"></button>
+      </div>
+    </section>
+    <details>
+      <summary data-t="byHand"></summary>
+      <div id="hand"></div>
+    </details>
+    <details>
+      <summary data-t="picture"></summary>
+      <div id="fine"></div>
+      <p id="rejected"></p>
+    </details>
+  </form>
+</main>
+<script src="words.js"></script>
+<script src="strip.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

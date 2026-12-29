@@ -55,6 +55,10 @@ settings! {
     Smoothing = 18, 0..=1000, 0;
     /// 0 fades the strip out and keeps it dark.
     Enabled = 19, 0..=1, 1;
+    /// Bare part of the first side, between the corner and the strip, in percent of that side.
+    StartGap = 20, 0..=90, 0;
+    /// The same on the last side, after the end of the strip.
+    EndGap = 21, 0..=90, 0;
 }
 
 pub struct Settings([i32; Setting::ALL.len()]);
