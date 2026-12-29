@@ -3,6 +3,8 @@ import { SCENES } from "./scenes.js";
 
 const LOOK = [
   ["enabled", "On"],
+  ["source", "Shows", ["Picture", "Plain colour"]],
+  ["colour", "Colour"],
   ["mode", "Mode", ["Film", "Game", "Night"]],
   ["hdr", "HDR", ["Automatic", "SDR", "HDR10", "HLG"]],
   ["brightness", "Brightness"],
@@ -51,6 +53,8 @@ function control(name, title, options) {
     input = document.createElement("select");
     options.forEach((text, i) => input.append(new Option(text, i)));
     input.value = value;
+  } else if (name === "colour") {
+    input = Object.assign(document.createElement("input"), { type: "color", value: `#${value.toString(16).padStart(6, "0")}` });
   } else if (max === 1) {
     input = Object.assign(document.createElement("input"), { type: "checkbox", checked: value === 1 });
   } else {
@@ -60,7 +64,8 @@ function control(name, title, options) {
   const output = document.createElement("output");
   const show = () => (output.value = input.type === "range" ? input.value : "");
   input.addEventListener("input", () => {
-    box.set(name, input.type === "checkbox" ? Number(input.checked) : Number(input.value));
+    const value = { checkbox: Number(input.checked), color: parseInt(input.value.slice(1), 16) }[input.type];
+    box.set(name, value ?? Number(input.value));
     show();
   });
   show();
@@ -191,8 +196,8 @@ function step(milliseconds) {
   }
   box.tick(now);
   drawRoom();
-  const { signal, transfer } = box.info();
-  $("state").textContent = `${signal ? `Picture read as ${transfer}` : "No signal"} · ${refused} damaged frames refused`;
+  const { signal, transfer, still } = box.info();
+  $("state").textContent = `${signal ? `Picture read as ${transfer}${still ? ", frozen" : ""}` : "No signal"} · ${refused} damaged frames refused`;
   requestAnimationFrame(step);
 }
 requestAnimationFrame(step);

@@ -23,7 +23,7 @@ setInterval(() => {
 }, 16);
 
 const live = () => ({
-  signal: Number(box.info().signal), hdr: 1, width: 3840, height: 2160, rate: 60, rejected: 0,
+  signal: Number(box.info().signal), live: Number(box.info().live), hdr: 1, width: 3840, height: 2160, rate: 60, rejected: 0,
   settings: names.map((name) => box.get(name)),
   strip: Buffer.from(box.colours()).toString("hex"),
 });

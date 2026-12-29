@@ -10,7 +10,7 @@ const FRAME = HEADER + CELLS + STATUS;
 export const SETTINGS = {
   left: 0, top: 1, right: 2, bottom: 3, startCorner: 4, clockwise: 5, skip: 6, stripZones: 7, colourOrder: 8,
   mode: 9, hdr: 10, brightness: 11, saturation: 12, depth: 13, red: 14, green: 15, blue: 16, letterbox: 17,
-  smoothing: 18, enabled: 19, startGap: 20, endGap: 21,
+  smoothing: 18, enabled: 19, startGap: 20, endGap: 21, source: 22, colour: 23,
 };
 
 export const HDR_UNKNOWN = 255;
@@ -76,6 +76,13 @@ export class Box {
     this.core.osb_test(this.engine, first, count, colour, now >>> 0);
   }
 
+  /** Shows colours from the network, as [r, g, b] for each zone. */
+  live(colours, now) {
+    const rgb = colours.flat();
+    this.bytes(this.scratch, 10 + rgb.length).set([0x41, 0, 0x0b, 1, 0, 0, 0, 0, rgb.length >> 8, rgb.length & 255, ...rgb]);
+    return this.core.osb_ddp(this.engine, this.scratch, 10 + rgb.length, now >>> 0) === 1;
+  }
+
   /** R, G and B of every zone, as sent to the strip. */
   colours() {
     const at = this.core.osb_colours(this.engine, this.scratch);
@@ -84,8 +91,13 @@ export class Box {
 
   info() {
     this.core.osb_info(this.engine, this.scratch);
-    const view = this.view(this.scratch, 10);
-    return { signal: view.getUint8(0) === 1, transfer: ["SDR", "HDR10", "HLG"][view.getUint8(1)] };
+    const view = this.view(this.scratch, 12);
+    return {
+      signal: view.getUint8(0) === 1,
+      transfer: ["SDR", "HDR10", "HLG"][view.getUint8(1)],
+      live: view.getUint8(10) === 1,
+      still: view.getUint8(11) === 1,
+    };
   }
 }
 
