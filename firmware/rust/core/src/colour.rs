@@ -72,7 +72,12 @@ pub fn sdr(v: f32) -> f32 {
 
 /// The code that gives this light on an ordinary screen.
 pub fn screen_code(light: i32) -> u8 {
-    (libm::powf(light as f32 / ONE as f32, 1.0 / 2.2) * 255.0 + 0.5) as u8
+    (screen_level(light) * 255.0 + 0.5) as u8
+}
+
+/// Light as the eye judges it, from 0 to 1: a dark scene gives a few per cent and not almost nothing.
+pub fn screen_level(light: i32) -> f32 {
+    libm::powf(light as f32 / ONE as f32, 1.0 / 2.2)
 }
 
 /// SMPTE ST 2084, in cd/m².

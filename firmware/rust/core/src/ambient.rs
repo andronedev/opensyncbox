@@ -1,7 +1,6 @@
 //! Two edge colours and the brightness of the picture, for screens beside the TV that extend it with a slow glow.
 
-use crate::ONE;
-use crate::colour::{Rgb, screen_code};
+use crate::colour::{Rgb, screen_code, screen_level};
 
 /// Ten measures per second are plenty for a slow glow, and leave the time to the strip.
 const MEASURE_EVERY_US: u32 = 100_000;
@@ -12,7 +11,7 @@ const REPORT_EVERY_US: u32 = 2_000_000;
 const COLOUR_STEP: u8 = 5;
 /// Below this brightness, in thousandths, small changes are told too: that is where the screens go out.
 const DARK: u16 = 150;
-const DARK_STEP: u16 = 2;
+const DARK_STEP: u16 = 5;
 const BRIGHT_STEP: u16 = 20;
 
 /// What to tell, and which parts of it are new.
@@ -22,7 +21,7 @@ pub struct Report {
     pub left: Option<[u8; 3]>,
     /// Upper half of the right edge.
     pub right: Option<[u8; 3]>,
-    /// Mean luminance of the whole picture, in thousandths.
+    /// Mean luminance of the whole picture as a screen shows it, in thousandths.
     pub brightness: Option<u16>,
 }
 
@@ -72,7 +71,7 @@ impl Ambient {
         let [r0, g0, b0, r1, g1, b1, brightness] = self.light;
         let left = [r0, g0, b0].map(screen_code);
         let right = [r1, g1, b1].map(screen_code);
-        let brightness = ((brightness * 1000 + ONE / 2) / ONE) as u16;
+        let brightness = (screen_level(brightness) * 1000.0 + 0.5) as u16;
         let report = Report {
             left: (first || colour_changed(self.left, left)).then_some(left),
             right: (first || colour_changed(self.right, right)).then_some(right),

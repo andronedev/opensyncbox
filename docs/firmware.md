@@ -174,7 +174,7 @@ DDP has no password. See [Privacy](privacy.md#colours-from-the-network).
 | Picture frozen | On when nothing has moved for a second and a half, off at the first movement or without a signal | Enabled |
 | Picture left colour | `#RRGGBB`, lower half of the left edge | Disabled at first |
 | Picture right colour | `#RRGGBB`, upper half of the right edge | Disabled at first |
-| Picture brightness | 0 to 100 %, whole picture without its black bars | Disabled at first |
+| Picture brightness | 0 to 100 % as the eye judges it, whole picture without its black bars | Disabled at first |
 
 **Picture frozen** cannot tell a pause from a still shot, a menu or a black screen: the picture is all it sees. A player that draws or hides its controls during a pause also makes it go off for a moment. Use it with the state of the player when there is one.
 

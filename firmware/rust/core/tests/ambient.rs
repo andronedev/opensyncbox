@@ -125,7 +125,8 @@ fn brightness_is_the_mean_light_of_the_whole_picture() {
     assert!(read(&grey(255)) >= 980);
     // All of the light comes from the middle, which no edge sees. Too narrow to pass for a film with bars.
     let middle = read(&wire(|x, _| if (14..34).contains(&x) { [255; 3] } else { [0; 3] }, SDR));
-    assert!((400..=417).contains(&middle), "{middle}");
+    // 42 % of the light, which the eye judges as 67 %.
+    assert!((655..=675).contains(&middle), "{middle}");
     // White in HDR10 is code 148. Highlights count as white.
     let hdr = read(&wire(|x, _| [if x < 24 { 148 } else { 255 }; 3], HDR10));
     assert!(hdr >= 960, "{hdr}");
@@ -140,16 +141,23 @@ fn black_bars_do_not_lower_the_brightness() {
 }
 
 #[test]
+fn a_dark_scene_is_not_taken_for_black() {
+    let (mut engine, mut now) = (engine(), 0);
+    let last = told(&play(&mut engine, &mut now, 15, &grey(56))).brightness.unwrap();
+    assert!((205..=235).contains(&last), "{last}");
+}
+
+#[test]
 fn dark_scenes_are_told_finely() {
     let (mut engine, mut now) = (engine(), 0);
     let mut told_levels = vec![];
-    // From black to 15 % of the light, slowly.
-    for level in 0..=108 {
+    // From black to 15 %, slowly.
+    for level in 0..=39 {
         let picture = grey(level);
         told_levels.extend(play(&mut engine, &mut now, 4, &picture).iter().filter_map(|r| r.brightness));
     }
     assert!(told_levels.is_sorted());
     assert!(*told_levels.last().unwrap() >= 145);
     let widest = told_levels.windows(2).map(|w| w[1] - w[0]).max().unwrap();
-    assert!(widest <= 5, "steps of {widest} thousandths");
+    assert!(widest <= 12, "steps of {widest} thousandths");
 }
