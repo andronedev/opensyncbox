@@ -243,6 +243,7 @@ static void test_2160p60_hdr10(void)
     CHECK(s->width == 3840 && s->height == 2160 && s->refresh_hz == 60);
     CHECK((s_reg[0x0105] & 7) == 2 && (s_reg[0x0105] & 0x38) == 0);
     CHECK(s_reg[0x1266] == 97 && (s_reg[0x0101] & 7) == 3);
+    CHECK((s_reg[0x1282] & 7) == 0);                        // built-in timing: without it the capture side stays dark
     CHECK(s_scdc[0x20] == 3 && s_scdc[0x01] == 1);
     CHECK((s_reg[0x70f1] & 0xf0) == 0xf0);
     CHECK(s_reg[0x70d4] == 0x53);

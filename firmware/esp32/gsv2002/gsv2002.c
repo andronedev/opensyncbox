@@ -834,7 +834,7 @@ static void capture_route(void)
     set(0x0101, 0x08, 0x08);
     put(0x1266, vic);
     if (vic == 0) scaler_timing();
-    set(0x1282, 0x07, 0x03);
+    set(0x1282, 0x07, vic == 0 ? 0x03 : 0);                 // timing measured above, or built in for this VIC
     set(0x0101, 0x07, halved ? 2 : 3);
     set(0x1278, 0x77, halved ? 0x40 : 0);
 }

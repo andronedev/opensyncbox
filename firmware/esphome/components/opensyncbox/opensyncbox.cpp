@@ -65,7 +65,21 @@ void OpenSyncBox::receive_() {
   struct spi_message message = {};
   message.recv_buf = this->receiving_;
   message.recv_len = this->frame_len_;
+#ifdef USE_OPENSYNCBOX_CONSOLE
+  if (this->console_ != nullptr) {
+    message.send_buf = this->console_->reply();
+    message.send_len = message.send_buf != nullptr ? Esp32Console::REPLY_LEN : 0;
+  }
+#endif
   bk_spi_slave_dma_xfer(&message);
+#ifdef USE_OPENSYNCBOX_CONSOLE
+  if (this->console_ != nullptr) {
+    // The status block follows the cells, and its checksum tells whether it is really there.
+    const size_t status = 16 + this->receiving_[4] * this->receiving_[5] * 3;
+    if (status + 512 <= this->frame_len_)
+      this->console_->receive(this->receiving_ + status);
+  }
+#endif
   // A frame that arrives while the previous one is still in use is dropped.
   if (!this->frame_ready_) {
     std::swap(this->receiving_, this->received_);
@@ -131,6 +145,10 @@ void OpenSyncBox::update_strip_() {
 }
 
 void OpenSyncBox::loop() {
+#ifdef USE_OPENSYNCBOX_CONSOLE
+  if (this->console_ != nullptr)
+    this->console_->loop();
+#endif
   const uint32_t now = millis();
   const uint32_t elapsed = now - this->last_report_;
   if (elapsed < REPORT_PERIOD_MS)

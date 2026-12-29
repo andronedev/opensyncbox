@@ -1,10 +1,12 @@
 from pathlib import Path
 
 import esphome.codegen as cg
-from esphome.components import binary_sensor, sensor, text_sensor
+from esphome.components import binary_sensor, sensor, socket, text_sensor
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_ID,
+    CONF_PASSWORD,
+    CONF_PORT,
     DEVICE_CLASS_CONNECTIVITY,
     ENTITY_CATEGORY_DIAGNOSTIC,
     STATE_CLASS_MEASUREMENT,
@@ -14,9 +16,10 @@ from esphome import pins
 
 CODEOWNERS = ["@andronedev"]
 DEPENDENCIES = ["bk72xx"]
-AUTO_LOAD = ["binary_sensor", "number", "select", "sensor", "switch", "text_sensor"]
+AUTO_LOAD = ["binary_sensor", "number", "select", "sensor", "socket", "switch", "text_sensor"]
 
 CONF_BOX_ID = "box_id"
+CONF_ESP32_CONSOLE = "esp32_console"
 CONF_ESP32_FIRMWARE = "esp32_firmware"
 CONF_FORMAT = "format"
 CONF_FRAME_RATE = "frame_rate"
@@ -55,12 +58,26 @@ SETTINGS = {
 opensyncbox_ns = cg.esphome_ns.namespace("opensyncbox")
 OpenSyncBox = opensyncbox_ns.class_("OpenSyncBox", cg.Component)
 
+
+def reserve_sockets(config):
+    if CONF_ESP32_CONSOLE in config:
+        socket.consume_sockets(1, "opensyncbox", socket.SocketType.TCP_LISTEN)(config)
+        socket.consume_sockets(1, "opensyncbox")(config)
+    return config
+
+
 CONFIG_SCHEMA = cv.All(
     cv.Schema(
         {
             cv.GenerateID(): cv.declare_id(OpenSyncBox),
             cv.Required(CONF_STRIP_ENABLE_PIN): pins.gpio_output_pin_schema,
             cv.Optional(CONF_ESP32_FIRMWARE, default="open"): cv.one_of("open", "stock", lower=True),
+            cv.Optional(CONF_ESP32_CONSOLE): cv.Schema(
+                {
+                    cv.Optional(CONF_PORT, default=2323): cv.port,
+                    cv.Required(CONF_PASSWORD): cv.All(cv.string_strict, cv.Length(min=8, max=80)),
+                }
+            ),
             cv.Optional(CONF_SIGNAL): binary_sensor.binary_sensor_schema(
                 device_class=DEVICE_CLASS_CONNECTIVITY,
             ),
@@ -81,6 +98,7 @@ CONFIG_SCHEMA = cv.All(
         }
     ).extend(cv.COMPONENT_SCHEMA),
     cv.only_on(["bk72xx"]),
+    reserve_sockets,
 )
 
 
@@ -109,6 +127,9 @@ async def to_code(config):
     cg.add(var.set_strip_enable_pin(await cg.gpio_pin_expression(config[CONF_STRIP_ENABLE_PIN])))
     cg.add(var.set_stock_esp32(config[CONF_ESP32_FIRMWARE] == "stock"))
 
+    if console := config.get(CONF_ESP32_CONSOLE):
+        cg.add_define("USE_OPENSYNCBOX_CONSOLE")
+        cg.add(var.set_console(console[CONF_PORT], console[CONF_PASSWORD]))
     if CONF_SIGNAL in config:
         cg.add(var.set_signal_sensor(await binary_sensor.new_binary_sensor(config[CONF_SIGNAL])))
     if CONF_FORMAT in config:

@@ -53,6 +53,10 @@ opensyncbox:
     inverted: true
   # Firmware on the ESP32: "open" (built by firmware/esp32/build.sh) or "stock".
   esp32_firmware: open
+  # Console and firmware updates of the ESP32, over the network. Remove these lines to close the port.
+  esp32_console:
+    port: 2323
+    password: !secret ota_password
   signal:
     name: HDMI signal
   format:

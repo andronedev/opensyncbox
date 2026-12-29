@@ -1,9 +1,7 @@
 # Firmware
 
 > [!WARNING]
-> The Wi-Fi module firmware builds and passes every check that needs no hardware, but has not run on a box yet.
->
-> **On the 6204000102, the open ESP32 firmware passes 4K60, HDR and sound to one TV, from one Fire TV Stick.** What the capture side reads from such a picture has not been checked yet.
+> Both firmwares run on one 6204000102, with one Fire TV Stick, one soundbar and one TV. 4K60, HDR and sound pass, and the strip follows the picture. The accuracy of the colours has not been checked yet.
 
 ## How it works
 
@@ -61,6 +59,25 @@ firmware/check.sh        # every check without hardware
 ```
 
 Compiled firmware contains your Wi-Fi password. Do not share it.
+
+## Update over Wi-Fi
+
+Only the first installation needs wires. After that, for the Wi-Fi module:
+
+```sh
+PLATFORMIO_CORE_DIR=build/pio build/venv/bin/esphome upload --device ADDRESS firmware/esphome/opensyncbox.yaml
+```
+
+The ESP32 keeps its radio off. Its updates go through the Wi-Fi module and the SPI link, on the port set by `esp32_console`:
+
+```sh
+export SYNCBOX_CONSOLE_PASSWORD='the password set under esp32_console'
+python3 build/esp32-source/esp32/esp32_upload.py tcp://ADDRESS:2323 build/opensyncbox-esp32.bin
+```
+
+If the new ESP32 firmware cannot reach the Wi-Fi module within two minutes, it goes back to the previous one by itself.
+
+The same port gives the ESP32 console. The password crosses the network in clear text, so keep the box on a network you trust, or remove `esp32_console` between updates.
 
 ## Simulator
 

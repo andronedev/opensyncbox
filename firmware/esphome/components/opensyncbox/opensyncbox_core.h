@@ -25,6 +25,7 @@ typedef struct {
 } osb_info_t;
 
 osb_engine *osb_start(void);
+uint16_t osb_crc16(const uint8_t *data, size_t len);
 void osb_prepare(uint8_t *buffer, size_t len);
 int32_t osb_push(osb_engine *engine, const uint8_t *buffer, size_t len, uint32_t now_us);
 void osb_tick(osb_engine *engine, uint32_t now_us);

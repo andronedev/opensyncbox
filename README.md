@@ -3,7 +3,7 @@
 Local, cloud-free firmware for the Eurodomest / LSC "Smart HDMI Sync Box" sold by Action.
 
 > [!WARNING]
-> Early work. The open ESP32 firmware runs on a 6204000102 and passes 4K60, HDR and sound to a TV. The new firmware for the Wi-Fi module builds and passes its tests, but it has not run on a box yet.
+> Early work. Both firmwares run on one 6204000102: 4K60, HDR and sound reach the TV, and the strip follows the picture. Colours, zones and going back to the stock firmware have not been checked yet.
 
 The box reads the picture passing through its HDMI port and lights a strip behind the TV. As sold, it needs the Tuya app and cloud, and its zones only fit large TVs.
 

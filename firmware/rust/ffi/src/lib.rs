@@ -51,6 +51,13 @@ pub unsafe extern "C" fn osb_prepare(buffer: *mut u8, len: usize) {
     frame::prepare(unsafe { slice::from_raw_parts_mut(buffer, len) });
 }
 
+/// # Safety
+/// `data` must be readable for `len` bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn osb_crc16(data: *const u8, len: usize) -> u16 {
+    frame::crc16(unsafe { slice::from_raw_parts(data, len) })
+}
+
 /// Returns 1 for a picture, 0 for a frame without one, -1 for a frame that cannot be trusted.
 ///
 /// # Safety

@@ -11,6 +11,7 @@
 #include "esphome/components/switch/switch.h"
 #include "esphome/components/text_sensor/text_sensor.h"
 
+#include "esp32_console.h"
 #include "opensyncbox_core.h"
 
 namespace esphome::opensyncbox {
@@ -25,6 +26,9 @@ class OpenSyncBox : public Component {
   float get_setup_priority() const override { return setup_priority::HARDWARE; }
 
   void set_strip_enable_pin(GPIOPin *pin) { this->strip_enable_pin_ = pin; }
+#ifdef USE_OPENSYNCBOX_CONSOLE
+  void set_console(uint16_t port, const char *password) { this->console_ = new Esp32Console(port, password); }
+#endif
   void set_stock_esp32(bool stock) { this->stock_esp32_ = stock; }
   void set_signal_sensor(binary_sensor::BinarySensor *sensor) { this->signal_sensor_ = sensor; }
   void set_format_sensor(text_sensor::TextSensor *sensor) { this->format_sensor_ = sensor; }
@@ -47,6 +51,9 @@ class OpenSyncBox : public Component {
   sensor::Sensor *frame_rate_sensor_{nullptr};
   sensor::Sensor *rejected_sensor_{nullptr};
 
+#ifdef USE_OPENSYNCBOX_CONSOLE
+  Esp32Console *console_{nullptr};
+#endif
   osb_engine *engine_{nullptr};
   Mutex engine_lock_;
   bool stock_esp32_{false};
