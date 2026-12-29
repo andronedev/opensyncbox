@@ -40,7 +40,7 @@ impl Decoder {
         for (code, out) in self.table.iter_mut().enumerate() {
             let v = code as f32 / 255.0;
             let light = match transfer {
-                Transfer::Sdr => libm::powf(v, 2.2),
+                Transfer::Sdr => sdr(v),
                 Transfer::Hdr10 => pq(v) / HDR_WHITE,
                 Transfer::Hlg => hlg(v) / HDR_WHITE,
             };
@@ -57,6 +57,22 @@ impl Decoder {
         let rgb = [0, 1, 2].map(|c| self.table[cell[c] as usize]);
         if self.transfer == Transfer::Sdr { rgb } else { fit(bt2020_to_bt709(rgb)) }
     }
+
+    /// Luminance of one cell in `0..=ONE`, for less work than [`Self::decode`].
+    pub fn luminance(&self, cell: &[u8]) -> i32 {
+        let rgb = [0, 1, 2].map(|c| self.table[cell[c] as usize]);
+        if self.transfer == Transfer::Sdr { luminance(rgb) } else { luminance_bt2020(rgb).min(ONE) }
+    }
+}
+
+/// Light of an ordinary screen. Input and output go from 0 to 1.
+pub fn sdr(v: f32) -> f32 {
+    libm::powf(v, 2.2)
+}
+
+/// The code that gives this light on an ordinary screen.
+pub fn screen_code(light: i32) -> u8 {
+    (libm::powf(light as f32 / ONE as f32, 1.0 / 2.2) * 255.0 + 0.5) as u8
 }
 
 /// SMPTE ST 2084, in cd/m².
@@ -86,6 +102,10 @@ pub fn fit(rgb: Rgb) -> Rgb {
 
 pub fn luminance([r, g, b]: Rgb) -> i32 {
     (54 * r + 183 * g + 19 * b) >> 8
+}
+
+fn luminance_bt2020([r, g, b]: Rgb) -> i32 {
+    (67 * r + 174 * g + 15 * b) >> 8
 }
 
 /// `amount` is in percent: 0 gives grey, 100 changes nothing.

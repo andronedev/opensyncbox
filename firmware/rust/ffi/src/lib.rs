@@ -5,15 +5,17 @@ use core::slice;
 
 use opensyncbox_core::MAX_ZONES;
 use opensyncbox_core::colour::Transfer;
+use opensyncbox_core::ddp;
 use opensyncbox_core::engine::Engine;
 use opensyncbox_core::frame;
 use opensyncbox_core::settings::Setting;
 use opensyncbox_core::strip::{self, BYTES_PER_ZONE};
 
 const _: () = assert!(MAX_ZONES * BYTES_PER_ZONE == 1536, "update OSB_STRIP_BYTES");
-const _: () = assert!(Setting::ALL.len() == 22, "update OSB_SETTINGS");
+const _: () = assert!(Setting::ALL.len() == 24, "update OSB_SETTINGS");
 const _: () = assert!(frame::OPEN_LEN == 4416, "update OSB_FRAME_OPEN");
 const _: () = assert!(frame::STOCK_LEN == 768, "update OSB_FRAME_STOCK");
+const _: () = assert!(ddp::MAX_LEN == 206, "update OSB_DDP_MAX");
 
 #[repr(C)]
 pub struct Info {
@@ -25,6 +27,17 @@ pub struct Info {
     width: u16,
     height: u16,
     dropouts: u16,
+    /// The strip shows colours from the network.
+    live: u8,
+    still: u8,
+}
+
+/// Each colour is 0xRRGGBB. A negative value has not changed.
+#[repr(C)]
+pub struct Ambient {
+    left: i32,
+    right: i32,
+    brightness: i32,
 }
 
 #[panic_handler]
@@ -120,6 +133,48 @@ pub unsafe extern "C" fn osb_set(engine: *mut Engine, setting: u8, value: i32) {
     }
 }
 
+/// Gives the change just made by [`osb_set`] its own length. Zero shows it at once.
+///
+/// # Safety
+/// `engine` must come from [`osb_start`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn osb_fade(engine: *mut Engine, milliseconds: u32) {
+    unsafe { &mut *engine }.fade(milliseconds);
+}
+
+/// Shows the colours of a DDP packet. Returns 1, or 0 for a packet that cannot be used.
+///
+/// # Safety
+/// `engine` must come from [`osb_start`] and `data` must be readable for `len` bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn osb_ddp(engine: *mut Engine, data: *const u8, len: usize, now: u32) -> i32 {
+    let (engine, data) = unsafe { (&mut *engine, slice::from_raw_parts(data, len)) };
+    match ddp::parse(data) {
+        Ok(packet) => {
+            engine.live(&packet, now);
+            1
+        }
+        Err(_) => 0,
+    }
+}
+
+/// Gives the edge colours and the brightness of the picture. Returns 0 when nothing is worth telling yet.
+///
+/// # Safety
+/// `engine` must come from [`osb_start`] and `ambient` must be writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn osb_ambient(engine: *mut Engine, ambient: *mut Ambient, now: u32) -> i32 {
+    let Some(report) = unsafe { &mut *engine }.ambient(now) else { return 0 };
+    let colour = |rgb: Option<[u8; 3]>| rgb.map_or(-1, |[r, g, b]| i32::from_be_bytes([0, r, g, b]));
+    let told = Ambient {
+        left: colour(report.left),
+        right: colour(report.right),
+        brightness: report.brightness.map_or(-1, i32::from),
+    };
+    unsafe { ambient.write(told) };
+    1
+}
+
 /// Shows a test pattern. `colour` is 0xRRGGBB.
 ///
 /// # Safety
@@ -161,6 +216,8 @@ pub unsafe extern "C" fn osb_info(engine: *const Engine, info: *mut Info) {
         width: status.map_or(0, |s| s.width),
         height: status.map_or(0, |s| s.height),
         dropouts: status.map_or(0, |s| s.dropouts),
+        live: engine.is_live().into(),
+        still: engine.is_still().into(),
     };
     unsafe { info.write(info_now) };
 }
