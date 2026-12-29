@@ -2,7 +2,7 @@
 
 Local, cloud-free firmware for the Eurodomest / LSC "Smart HDMI Sync Box" sold by Action.
 
-![The page of the box: a drawing of the TV with the light of the strip, live](docs/images/page.png)
+![Both sides of the board with the main parts marked](docs/images/board.png)
 
 The box reads the picture passing through its HDMI port and lights a strip behind the TV. As sold, it needs the Tuya app and cloud, and its zones only fit large TVs. With OpenSyncBox:
 
@@ -18,18 +18,6 @@ The box reads the picture passing through its HDMI port and lights a strip behin
 > [!IMPORTANT]
 > The box contains a microphone that its manual does not mention. We found no sign that the stock firmware sends sound, and ours does not use it. See [Privacy](docs/privacy.md#microphone).
 
-## Install
-
-![Placing the strip: the box lights a piece, you show where it is](docs/images/placing.png)
-
-You need a Raspberry Pi and three wires, once. The [installation guide](docs/install.md) has photos of both connections and every command.
-
-## Inside
-
-![Both sides of the board with the main parts marked](docs/images/board.png)
-
-The picture is processed by Rust code that also runs in a [simulator](docs/firmware.md#simulator), with ESPHome around it on the Wi-Fi module.
-
 ## Compatible boxes
 
 | Model | HDMI to analog chip | Wi-Fi module | State |
@@ -39,6 +27,22 @@ The picture is processed by Rust code that also runs in a [simulator](docs/firmw
 | 3225765 (article number) | MX9291 | BK7238 (T1-U) | Not a target: see [action-hdmi-sync-box](https://github.com/matiserv/action-hdmi-sync-box) |
 
 The model is printed under the case. All three share the board reference `A4E32MGS02KR`, so check the Wi-Fi module too: firmware for one chip can brick the other.
+
+## The page of the box
+
+![The page of the box: a drawing of the TV with the light of the strip, live](docs/images/page.png)
+
+The TV in the drawing shows the light of the strip, live. To place the strip, the box lights a piece and you show where it is:
+
+![Placing the strip: the box lights a piece, you show where it is](docs/images/placing.png)
+
+## Install
+
+You need a Raspberry Pi and three wires, once. The [installation guide](docs/install.md) has photos of both connections and every command.
+
+## How it works
+
+The picture is processed by Rust code that also runs in a [simulator](docs/firmware.md#simulator), with ESPHome around it on the Wi-Fi module.
 
 ## Documentation
 
