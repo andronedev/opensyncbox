@@ -92,3 +92,14 @@ The Raspberry Pi reported undervoltage during the reads. Use a solid supply befo
 | Final firmware at 4K60 HDR10 | Full width read, about 60 frames per second |
 | Final firmware, same film at 59.94 Hz | Full width read, bars found: 147 lines at the top, 148 at the bottom |
 | Not tested | The final firmware at 50 and 24 Hz |
+
+### Traffic of the box
+
+`tools/watch_traffic.py` on the gateway, 2026-12-29, 300 seconds with a film playing.
+
+| Test | Result |
+|---|---|
+| Packets towards an address outside the network of the box | 0 |
+| Names asked over DNS | None |
+| What was sent | Answers to our own requests, on ports 80 and 2323, and one ARP frame |
+| Not covered | Start-up, longer periods, and radio frames that do not go through the gateway |

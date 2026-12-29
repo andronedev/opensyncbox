@@ -38,7 +38,7 @@ The TV gets its picture straight from the HDMI chip. Next to that, the box reduc
 | Placing the strip and settings from the page | A protected 4K film |
 | Updates of both chips over Wi-Fi | Accuracy of the colours |
 | | Going back to the stock firmware |
-| | A capture of everything the box sends |
+| | What the box sends while it starts (nothing left its network in 5 minutes of use) |
 
 > [!IMPORTANT]
 > The box contains a microphone that its manual does not mention. We found no sign that the stock firmware sends sound, and ours does not use it. See [Privacy](docs/privacy.md#microphone).

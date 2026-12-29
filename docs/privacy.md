@@ -55,6 +55,8 @@ So the network remains the real protection, and a capture the real test:
 sudo python3 tools/watch_traffic.py WIFI_INTERFACE BOX_ADDRESS 600
 ```
 
+A first run of 5 minutes, with a film playing, [found nothing going out](test-log.md#traffic-of-the-box).
+
 It runs on the Linux machine that carries the Wi-Fi of the box, changes nothing, and lists every destination. Restart the box during the capture to see its start-up too.
 
 ## Network
