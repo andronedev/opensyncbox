@@ -113,3 +113,17 @@ Frames received from the box by the Wi-Fi card of the gateway, read every minute
 | The other minute | 556 bytes more, when we opened the page of the box ourselves |
 | Reconnections | 0 |
 | Not covered | Start-up, and frames sent to another device or on another channel |
+
+## 2026-12-29, light, network colours and sensors, without a box
+
+| Test | Result |
+|---|---|
+| Core on a computer | All tests pass, 38 of them new: light, network packets, frozen picture, edge colours and brightness |
+| Core in an emulated ARM processor, inside the compiled firmware | Identical to the computer for 120 updates, a plain colour and network packets included. Deepest stack 644 bytes |
+| Firmware for the CBU | Compiles with and without `live_colours` |
+| Memory, before | RAM 43,536 bytes, flash 763,888 bytes |
+| Memory, after | RAM 45,508 bytes, flash 783,876 bytes. `live_colours` adds 40 and about 1,000 bytes |
+| Light and Sync switch, with the light code of ESPHome, on a computer | They agree after each of about 40 commands from Home Assistant, the switch and the page |
+| Network receiver, on a computer | Takes an allowed sender, refuses another one, a packet too long and an empty one |
+| Page in front of the make-believe box | Shows and changes the plain colour |
+| Not tested | Everything on the box: fades and delay as seen on the strip, network packets over Wi-Fi, the noise of the real capture for Picture frozen, Home Assistant itself |

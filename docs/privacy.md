@@ -65,7 +65,11 @@ It runs on the Linux machine that carries the Wi-Fi of the box, changes nothing,
 
 Put the box on a separate Wi-Fi network with no route to the Internet, and open only what Home Assistant needs. Sync itself needs no network.
 
-Before trusting it:
+### Colours from the network
+
+`live_colours` opens a UDP port, 4048 unless changed. It is not in the firmware unless you add it. DDP has no password, so the list of allowed senders is the only filter, and the address of a UDP packet can be forged by anyone on the same network. The worst they can do is choose the colours of the strip: the port never answers, and each packet is checked in Rust before use.
+
+### Before trusting it
 
 1. Erase the old settings area, so the Wi-Fi password and Tuya keys are gone.
 2. Capture the box's traffic on the gateway with `tools/watch_traffic.py` and look at every destination it tries.

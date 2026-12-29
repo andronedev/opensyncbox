@@ -11,6 +11,7 @@ The box reads the picture passing through its HDMI port and lights a strip behin
 - **The picture stays intact:** 4K60, HDR10 and sound go through to the TV
 - **No soldering.** The original chips stay and get new firmware, and later versions go over Wi-Fi
 - A page in French and English that loads nothing from the Internet, and Home Assistant as an option
+- **A lamp too:** a plain colour with the TV off, or colours sent by your computer
 
 ## How it works
 
@@ -38,6 +39,7 @@ The TV gets its picture straight from the HDMI chip. Next to that, the box reduc
 | Placing the strip and settings from the page | A protected 4K film |
 | Updates of both chips over Wi-Fi | Accuracy of the colours |
 | | Going back to the stock firmware |
+| | Plain colour, colours from the network and the picture sensors (tested on a computer only) |
 | | What the box sends while it starts (nothing left its network in 5 minutes of use) |
 
 > [!IMPORTANT]
