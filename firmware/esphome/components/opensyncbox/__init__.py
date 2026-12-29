@@ -7,6 +7,7 @@ from esphome.components import binary_sensor, sensor, socket, text_sensor, web_s
 from esphome.components.web_server_base import CONF_WEB_SERVER_BASE_ID
 import esphome.config_validation as cv
 from esphome.const import (
+    CONF_DISABLED_BY_DEFAULT,
     CONF_ID,
     CONF_PASSWORD,
     CONF_PORT,
@@ -14,6 +15,7 @@ from esphome.const import (
     ENTITY_CATEGORY_DIAGNOSTIC,
     STATE_CLASS_MEASUREMENT,
     STATE_CLASS_TOTAL_INCREASING,
+    UNIT_PERCENT,
 )
 from esphome import pins
 
@@ -24,9 +26,15 @@ AUTO_LOAD = ["binary_sensor", "number", "select", "sensor", "socket", "switch", 
 CONF_BOX_ID = "box_id"
 CONF_ESP32_CONSOLE = "esp32_console"
 CONF_ESP32_FIRMWARE = "esp32_firmware"
+CONF_ALLOW_FROM = "allow_from"
 CONF_FORMAT = "format"
 CONF_FRAME_RATE = "frame_rate"
+CONF_FROZEN = "frozen"
+CONF_LEFT_COLOUR = "left_colour"
+CONF_LIVE_COLOURS = "live_colours"
+CONF_PICTURE_BRIGHTNESS = "picture_brightness"
 CONF_REJECTED_FRAMES = "rejected_frames"
+CONF_RIGHT_COLOUR = "right_colour"
 CONF_SETTING = "setting"
 CONF_SIGNAL = "signal"
 CONF_STRIP_ENABLE_PIN = "strip_enable_pin"
@@ -61,17 +69,25 @@ SETTINGS = {
     "enabled": 19,
     "start_gap": 20,
     "end_gap": 21,
+    "source": 22,
+    "colour": 23,
 }
 
 opensyncbox_ns = cg.esphome_ns.namespace("opensyncbox")
 OpenSyncBox = opensyncbox_ns.class_("OpenSyncBox", cg.Component)
+LiveColours = opensyncbox_ns.class_("LiveColours")
 WebPage = opensyncbox_ns.class_("WebPage", cg.Component)
+
+# These follow the picture, and would fill the history of Home Assistant.
+HIDDEN = {cv.Optional(CONF_DISABLED_BY_DEFAULT, default=True): cv.boolean}
 
 
 def reserve_sockets(config):
     if CONF_ESP32_CONSOLE in config:
         socket.consume_sockets(1, "opensyncbox", socket.SocketType.TCP_LISTEN)(config)
         socket.consume_sockets(1, "opensyncbox")(config)
+    if CONF_LIVE_COLOURS in config:
+        socket.consume_sockets(1, "opensyncbox", socket.SocketType.UDP)(config)
     return config
 
 
@@ -87,6 +103,14 @@ CONFIG_SCHEMA = cv.All(
                     cv.Required(CONF_PASSWORD): cv.All(cv.string_strict, cv.Length(min=8, max=80)),
                 }
             ),
+            cv.Optional(CONF_LIVE_COLOURS): cv.Schema(
+                {
+                    cv.GenerateID(): cv.declare_id(LiveColours),
+                    cv.Optional(CONF_PORT, default=4048): cv.port,
+                    # DDP has no password, so there is no way to open it to everyone by leaving this out.
+                    cv.Required(CONF_ALLOW_FROM): cv.All(socket.IPV4_ALLOW_SCHEMA, cv.Length(min=1)),
+                }
+            ),
             cv.Optional(CONF_WEB_PAGE): cv.All(
                 lambda value: value or {},
                 cv.Schema(
@@ -99,6 +123,13 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_SIGNAL): binary_sensor.binary_sensor_schema(
                 device_class=DEVICE_CLASS_CONNECTIVITY,
             ),
+            cv.Optional(CONF_FROZEN): binary_sensor.binary_sensor_schema(),
+            cv.Optional(CONF_LEFT_COLOUR): text_sensor.text_sensor_schema().extend(HIDDEN),
+            cv.Optional(CONF_RIGHT_COLOUR): text_sensor.text_sensor_schema().extend(HIDDEN),
+            cv.Optional(CONF_PICTURE_BRIGHTNESS): sensor.sensor_schema(
+                unit_of_measurement=UNIT_PERCENT,
+                accuracy_decimals=1,
+            ).extend(HIDDEN),
             cv.Optional(CONF_FORMAT): text_sensor.text_sensor_schema(
                 entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
             ),
@@ -157,6 +188,11 @@ async def to_code(config):
     if console := config.get(CONF_ESP32_CONSOLE):
         cg.add_define("USE_OPENSYNCBOX_CONSOLE")
         cg.add(var.set_console(console[CONF_PORT], console[CONF_PASSWORD]))
+    if live := config.get(CONF_LIVE_COLOURS):
+        cg.add_define("USE_OPENSYNCBOX_LIVE")
+        receiver = cg.new_Pvariable(live[CONF_ID], live[CONF_PORT])
+        socket.add_ipv4_allow(receiver.set_allowed, live[CONF_ALLOW_FROM], live[CONF_ID])
+        cg.add(var.set_live_colours(receiver))
     if page := config.get(CONF_WEB_PAGE):
         cg.add_define("USE_OPENSYNCBOX_PAGE")
         content = build_page()
@@ -166,6 +202,14 @@ async def to_code(config):
         await cg.register_component(cg.new_Pvariable(page[CONF_ID], var, server), page)
     if CONF_SIGNAL in config:
         cg.add(var.set_signal_sensor(await binary_sensor.new_binary_sensor(config[CONF_SIGNAL])))
+    if CONF_FROZEN in config:
+        cg.add(var.set_frozen_sensor(await binary_sensor.new_binary_sensor(config[CONF_FROZEN])))
+    if CONF_LEFT_COLOUR in config:
+        cg.add(var.set_left_sensor(await text_sensor.new_text_sensor(config[CONF_LEFT_COLOUR])))
+    if CONF_RIGHT_COLOUR in config:
+        cg.add(var.set_right_sensor(await text_sensor.new_text_sensor(config[CONF_RIGHT_COLOUR])))
+    if CONF_PICTURE_BRIGHTNESS in config:
+        cg.add(var.set_brightness_sensor(await sensor.new_sensor(config[CONF_PICTURE_BRIGHTNESS])))
     if CONF_FORMAT in config:
         cg.add(var.set_format_sensor(await text_sensor.new_text_sensor(config[CONF_FORMAT])))
     if CONF_FRAME_RATE in config:
