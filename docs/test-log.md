@@ -90,4 +90,5 @@ The Raspberry Pi reported undervoltage during the reads. Use a solid supply befo
 | Both corrections, set by hand on the running box | Full width read. Bars found: 148 lines at the top and at the bottom. All four sides light up |
 | Final firmware on both chips, over Wi-Fi | Confirmed by the ESP32, settings kept, 0 rejected frames |
 | Final firmware at 4K60 HDR10 | Full width read, about 60 frames per second |
+| Final firmware, same film at 59.94 Hz | Full width read, bars found: 147 lines at the top, 148 at the bottom |
 | Not tested | The final firmware at 50 and 24 Hz |

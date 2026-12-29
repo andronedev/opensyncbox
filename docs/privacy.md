@@ -39,6 +39,24 @@ The normal OpenSyncBox firmware contains no microphone or audio code, and never 
 
 A search of both compiled files on 2026-12-28 found no web address, no host name and no IP address except `127.0.0.1`. The web page is served by the box itself, without loading anything from the Internet. This is a text search, not a traffic capture.
 
+## The closed parts we keep
+
+Checked on 2026-12-29:
+
+| Part | Finding | What it does not prove |
+|---|---|---|
+| Bootloader of the CBU | The 59,932 bytes in the backup are identical to [Beken's public copy](https://github.com/openshwprojects/OpenBK7231N). No text about Wi-Fi, addresses or Tuya in the readable version. Our updates never write to it | Its code was not read line by line |
+| Beken radio libraries | None of the seven asks the rest of the firmware for a connection, a DNS lookup or a socket. They only exchange packets with the open network code | They drive the radio, so they could send raw Wi-Fi frames by themselves |
+| GSV2002, MX9291 | No sign of a radio in the descriptions found | Their full data sheets could not be read, nor the program inside the MX9291 |
+
+So the network remains the real protection, and a capture the real test:
+
+```sh
+sudo python3 tools/watch_traffic.py WIFI_INTERFACE BOX_ADDRESS 600
+```
+
+It runs on the Linux machine that carries the Wi-Fi of the box, changes nothing, and lists every destination. Restart the box during the capture to see its start-up too.
+
 ## Network
 
 Put the box on a separate Wi-Fi network with no route to the Internet, and open only what Home Assistant needs. Sync itself needs no network.
@@ -46,7 +64,7 @@ Put the box on a separate Wi-Fi network with no route to the Internet, and open 
 Before trusting it:
 
 1. Erase the old settings area, so the Wi-Fi password and Tuya keys are gone.
-2. Capture the box's traffic on the gateway and list every destination it tries.
+2. Capture the box's traffic on the gateway with `tools/watch_traffic.py` and look at every destination it tries.
 3. Scan for unknown Wi-Fi and Bluetooth transmitters with the box on, then off.
 
 The ESP32 result comes from a search of the text in the backup, not from a full disassembly.

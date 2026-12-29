@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 790" width="1280" height="790" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="How OpenSyncBox works and who wrote each part">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 856" width="1280" height="856" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="How OpenSyncBox works and who wrote each part">
 <defs><marker id="tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#aeb6c8"/></marker></defs>
-<rect x="0" y="0" width="1280" height="790" rx="20" fill="#151923" />
-<rect x="236" y="30" width="784" height="640" rx="20" fill="none" stroke="#566079" stroke-width="2" stroke-dasharray="8 7"/>
+<rect x="0" y="0" width="1280" height="856" rx="20" fill="#151923" />
+<rect x="236" y="30" width="784" height="706" rx="20" fill="none" stroke="#566079" stroke-width="2" stroke-dasharray="8 7"/>
 <text x="1000" y="62" font-size="19" fill="#aeb6c8" font-weight="600" text-anchor="end">The box</text>
 <rect x="30" y="84" width="170" height="92" rx="14" fill="#262d3d" />
 <text x="115.0" y="126.0" font-size="21" fill="#eef1f7" font-weight="600" text-anchor="middle">Player</text>
@@ -27,7 +27,7 @@
 <rect x="276" y="576" width="282" height="58" rx="10" fill="#8ab8ff" />
 <text x="290" y="601" font-size="18" fill="#0f2342" font-weight="600" text-anchor="start">ESP-IDF</text>
 <text x="290" y="622" font-size="15.5" fill="#0f2342" font-weight="400" text-anchor="start">Espressif</text>
-<rect x="710" y="236" width="286" height="410" rx="14" fill="#262d3d" />
+<rect x="710" y="236" width="286" height="476" rx="14" fill="#262d3d" />
 <text x="726" y="266" font-size="20" fill="#eef1f7" font-weight="600" text-anchor="start">Wi-Fi module</text>
 <text x="726" y="290" font-size="16" fill="#aeb6c8" font-weight="400" text-anchor="start">CBU, BK7231N</text>
 <rect x="722" y="308" width="262" height="58" rx="10" fill="#ffd89e" />
@@ -45,6 +45,9 @@
 <rect x="722" y="572" width="262" height="58" rx="10" fill="#3b4356" />
 <text x="736" y="597" font-size="18" fill="#eef1f7" font-weight="600" text-anchor="start">Radio libraries</text>
 <text x="736" y="618" font-size="15.5" fill="#eef1f7" font-weight="400" text-anchor="start">Beken, closed</text>
+<rect x="722" y="638" width="262" height="58" rx="10" fill="#3b4356" />
+<text x="736" y="663" font-size="18" fill="#eef1f7" font-weight="600" text-anchor="start">Bootloader</text>
+<text x="736" y="684" font-size="15.5" fill="#eef1f7" font-weight="400" text-anchor="start">Beken, checked against public</text>
 <polyline points="200,130 252,130" fill="none" stroke="#aeb6c8" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
 <polyline points="572,130 1054,130" fill="none" stroke="#aeb6c8" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
 <text x="813" y="116" font-size="18" fill="#eef1f7" font-weight="400" text-anchor="middle">picture and sound, unchanged</text>
@@ -74,11 +77,11 @@
 <polyline points="996,338 1054,338" fill="none" stroke="#aeb6c8" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
 <polyline points="1054,476 1006,476" fill="none" stroke="#aeb6c8" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
 <polyline points="1054,600 1006,600" fill="none" stroke="#aeb6c8" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
-<rect x="44" y="706" width="26" height="26" rx="7" fill="#ffd89e" />
-<text x="82" y="726" font-size="19" fill="#eef1f7" font-weight="400" text-anchor="start">Written for OpenSyncBox</text>
-<rect x="346.79999999999995" y="706" width="26" height="26" rx="7" fill="#8ab8ff" />
-<text x="384.79999999999995" y="726" font-size="19" fill="#eef1f7" font-weight="400" text-anchor="start">Open source we reuse</text>
-<rect x="620.8" y="706" width="26" height="26" rx="7" fill="#3b4356" />
-<text x="658.8" y="726" font-size="19" fill="#eef1f7" font-weight="400" text-anchor="start">From the makers, unchanged</text>
-<text x="44" y="764" font-size="18" fill="#aeb6c8" font-weight="400" text-anchor="start">No Tuya code and no cloud. The Rust code also runs in a simulator on a computer.</text>
+<rect x="44" y="772" width="26" height="26" rx="7" fill="#ffd89e" />
+<text x="82" y="792" font-size="19" fill="#eef1f7" font-weight="400" text-anchor="start">Written for OpenSyncBox</text>
+<rect x="346.79999999999995" y="772" width="26" height="26" rx="7" fill="#8ab8ff" />
+<text x="384.79999999999995" y="792" font-size="19" fill="#eef1f7" font-weight="400" text-anchor="start">Open source we reuse</text>
+<rect x="620.8" y="772" width="26" height="26" rx="7" fill="#3b4356" />
+<text x="658.8" y="792" font-size="19" fill="#eef1f7" font-weight="400" text-anchor="start">From the makers, unchanged</text>
+<text x="44" y="830" font-size="18" fill="#aeb6c8" font-weight="400" text-anchor="start">No Tuya code and no cloud. The Rust code also runs in a simulator on a computer.</text>
 </svg>

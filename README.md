@@ -34,10 +34,11 @@ The TV gets its picture straight from the HDMI chip. Next to that, the box reduc
 | Works | Still to test |
 |---|---|
 | 4K60 and HDR10 to the TV, with sound | Films at 24 Hz |
-| Strip that follows the picture | The latest black bar fix on a 50 Hz film |
+| Strip that follows the picture | The latest black bar fix on a 50 Hz film (fine at 60 Hz) |
 | Placing the strip and settings from the page | A protected 4K film |
 | Updates of both chips over Wi-Fi | Accuracy of the colours |
 | | Going back to the stock firmware |
+| | A capture of everything the box sends |
 
 > [!IMPORTANT]
 > The box contains a microphone that its manual does not mention. We found no sign that the stock firmware sends sound, and ours does not use it. See [Privacy](docs/privacy.md#microphone).
